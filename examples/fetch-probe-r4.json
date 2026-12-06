@@ -1,0 +1,33 @@
+{
+ "tag": "r4",
+ "started": "2026-12-06 17:53:46",
+ "runs": [
+  {
+   "item": {
+    "url": "https://ipfs.filebase.io/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/submissions/0xc842d97e9e0060f617849924d5d2054f75092937bdc194ec9ae3dd9ad4102f5c/deepseek-v4-pro.evidence.json",
+    "offset": 0,
+    "length": 0
+   },
+   "contract": "0x062392E5608a0EF6b474E85ac57154C4ce93DFb9",
+   "deploy_tx": "0x9dd5ad444f6501784594db0f9f0f4d673471ec48311743eb794bc50a0741f93e",
+   "tx": "0x51cd9f18bb227ebad4ccc6add559e3dddf3a93eec00f52b51e575cd1eaf7e4f3",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "result": {
+    "chunk": "",
+    "error": "",
+    "sha256": "e04842cd6c5bec32a711e8a2ba1060139b035468d96b182dbfbfff9d6199b056",
+    "size": 7616,
+    "status": 200
+   }
+  }
+ ],
+ "finished": "2026-12-06 17:54:03"
+}

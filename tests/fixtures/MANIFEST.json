@@ -1,0 +1,106 @@
+{
+ "note": "original_sha256 is the hash recorded by the audit publication and Base; redacted_sha256 is the test copy's. Original paths contain the full seller peer id; open publication.json inside the CID to find them.",
+ "files": [
+  {
+   "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+   "role": "seller evidence",
+   "path": "epochs/34/gemini-4-neon/audits/0xbfec61c719419422fcf267f556668314db5455aa93737f7269c79b0784530ba0/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "original_sha256": "02ea87e33c07fb8b57424161bbc1ff026a2682a1614abc1d65a6b7c1b383421d",
+   "redacted_sha256": "5d9378f2e9eda07459c2205e228a74fe75c8123ffc794122c36947bf71f419b1",
+   "original_bytes": 519675
+  },
+  {
+   "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+   "role": "audit summary",
+   "path": "submissions/0xc71502a754eac40311ae5fa53e5fb85132931466779337e74e357c63f3951769/gemini-4-neon.evidence.json",
+   "original_sha256": "011a2e0d8c72f8558ddb5bfab1a67d6c8318c890d9fa7f4b08ca4550dfa6bde2",
+   "redacted_sha256": "8eeb07560b9256e47d9d4f5ab90bf77416531ce84ef0077e68366c019b13e896"
+  },
+  {
+   "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+   "role": "publication",
+   "path": "publication.json",
+   "original_sha256": "f62aad9d4fce81b4964f4d93e0870d1919f9b2b1d345899c473956d64b5530b1",
+   "redacted_sha256": "2988a4aa9cbc63968c4c7ed7ae74b4e477b0a3fde2bd97db0adbbc7a33e1165d"
+  },
+  {
+   "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+   "role": "Base receipt (re-anchored: other logs dropped, evidence hash replaced)",
+   "path": "base/receipt-0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111.json",
+   "base_tx": "0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111",
+   "original_evidence_hash": "011a2e0d8c72f8558ddb5bfab1a67d6c8318c890d9fa7f4b08ca4550dfa6bde2",
+   "original_sha256": "7c207bd4cc77054e57bcd88fa6028b9da02a413502d9d418df3a207fd2ce0246",
+   "redacted_sha256": "3fcf317739a56f9a8ccaab668875a2e5008be314661b1e1fbb3a67fa26131ddb"
+  },
+  {
+   "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+   "role": "seller evidence",
+   "path": "epochs/34/deepseek-v4-pro/audits/0x6b6d047cf0f5732683f553d9470c53782b2931a88ea6ec6039fcf4bc9678e1ee/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "original_sha256": "16ad6a4ad91a1254da53af95f4cfc1c95817c07802820dc48f3a41768c9404d3",
+   "redacted_sha256": "17d5302523f1aaf72d294f9543d133f5882aa3a065698c210780892ec04e4c02",
+   "original_bytes": 669930
+  },
+  {
+   "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+   "role": "audit summary",
+   "path": "submissions/0xc842d97e9e0060f617849924d5d2054f75092937bdc194ec9ae3dd9ad4102f5c/deepseek-v4-pro.evidence.json",
+   "original_sha256": "e04842cd6c5bec32a711e8a2ba1060139b035468d96b182dbfbfff9d6199b056",
+   "redacted_sha256": "58158718c39f8975816ff20bfaf307d4d115053b13f7ddcb6206c5b1d383216d"
+  },
+  {
+   "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+   "role": "publication",
+   "path": "publication.json",
+   "original_sha256": "ecd45cb5d327043ba368266518ab81a48f15a6e7637eb44a5354141b7479d991",
+   "redacted_sha256": "54bf3a1860d7d02a7489264c9ded41852c0a1553282662f230642c35de1bc42b"
+  },
+  {
+   "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+   "role": "Base receipt (re-anchored: other logs dropped, evidence hash replaced)",
+   "path": "base/receipt-0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62.json",
+   "base_tx": "0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62",
+   "original_evidence_hash": "e04842cd6c5bec32a711e8a2ba1060139b035468d96b182dbfbfff9d6199b056",
+   "original_sha256": "d452997e4d75ec4afd12e0053262520d6cb83baad769558c933863b78f42008d",
+   "redacted_sha256": "e8f45a0317fe50cd8c674d976ffa448db89ce6a0042a594669f808f0c2d076e1"
+  },
+  {
+   "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
+   "role": "seller evidence",
+   "path": "epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/4ae1f7ab00000000000000000000000000000000/evidence.json",
+   "original_sha256": "9fefd67c20f94e4534c5aa796cc37305d755d8f11145c613db8a14b71e8ee257",
+   "redacted_sha256": "ef7379460bb89d5ef58939030a6fd5c7a24644d5281816e7e447a685b6748172",
+   "original_bytes": 500774
+  },
+  {
+   "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
+   "role": "seller evidence",
+   "path": "epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/7e99054900000000000000000000000000000000/evidence.json",
+   "original_sha256": "cf60d8d02457321e4f2da86e90e1f4d01aa8fc4fe3800edd3d603dbe68e44a96",
+   "redacted_sha256": "f8067b65b485e23a11295cb6ff2215f4d9f1e9671329b16d872d097145773ca1",
+   "original_bytes": 535819
+  },
+  {
+   "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
+   "role": "audit summary",
+   "path": "submissions/0x5f9ccaeb1cbda3983d4ff1888f724b4bf1a182387ff5d3e67f161612ba378f1c/gpt-6.2-astra.evidence.json",
+   "original_sha256": "d549cc13a8f60a5be49469766b20287a326e0eb920464c914a7c1569c7fa9145",
+   "redacted_sha256": "a102f966de6a817e536e94e94d1d6f766d40584c244b82ecf26515d8929556d3"
+  },
+  {
+   "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
+   "role": "publication",
+   "path": "publication.json",
+   "original_sha256": "6c76c1e4b1d246d1b6bf8e81cf939d6de6fedbd67288b52d8b3909f93c6db6ac",
+   "redacted_sha256": "d15094979f7c0179d80f7e88bfd4869f6d8e101f1b2d337dd809b3b73a602b54"
+  },
+  {
+   "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
+   "role": "Base receipt (re-anchored: other logs dropped, evidence hash replaced)",
+   "path": "base/receipt-0x353e35e87116cdb716493ff2c1bdf1fc9b51ea499e323edd7816287de954a944.json",
+   "base_tx": "0x353e35e87116cdb716493ff2c1bdf1fc9b51ea499e323edd7816287de954a944",
+   "original_evidence_hash": "d549cc13a8f60a5be49469766b20287a326e0eb920464c914a7c1569c7fa9145",
+   "original_sha256": "9dc9178117a0936e34ee1c4a00885d19e789f28d5e927ce0a97bafa101a6001f",
+   "redacted_sha256": "7d008ba9782672359c6a08c107514a53a8a0687ee852b724cda145f51dbc06ea"
+  }
+ ]
+}

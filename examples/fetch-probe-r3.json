@@ -1,0 +1,163 @@
+{
+ "tag": "r3",
+ "started": "2026-12-06 17:46:16",
+ "runs": [
+  {
+   "item": {
+    "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+    "offset": 0,
+    "length": 100
+   },
+   "contract": "0x9754d47D6148f4D223A6530Ce5fe04566a3A5184",
+   "deploy_tx": "0x6bd243a37215ffa1ababe782332eb67df1e04d64cbac32d29d8636deb7f11252",
+   "tx": "0xff4c3909f0469f44dad145271b6f97a4f35b9b8b6c192c6d34866638aed45435",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "result": {
+    "chunk": "PGh0bWw+CiAgPGhlYWQ+CiAgICA8bWV0YSBjaGFyc2V0PSJ1dGYtOCIgLz4KICAgIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIA==",
+    "error": "",
+    "sha256": "93ee1a18c94f073ab714f7018815e0dfee36870b01b22a21d8baf64347289726",
+    "size": 330062,
+    "status": 429
+   }
+  },
+  {
+   "item": {
+    "url": "https://w3s.link/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+    "offset": 0,
+    "length": 100
+   },
+   "contract": "0x94926553C9D8f669b5C6A90EDCA04AA01c28847f",
+   "deploy_tx": "0x214288115b5cfd314700a79e64f2a58fdbd2685d8724bcdd582ceab028494094",
+   "tx": "0xbfdd80847ca17c8b1bc2bb260527154a18fa1f934a567cee7311350d1308fb6f",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "result": {
+    "chunk": "VGhpcyBJUEZTIGdhdGV3YXkgaXMgc3dpdGNoaW5nIHRvIGEgc2VydmljZSB3b3JrZXIgZ2F0ZXdheSBvbmx5LiBTZWUgaHR0cHM6Ly9nYXRld2F5Y2hhbmdlcy5pcGZzLmlvIw==",
+    "error": "",
+    "sha256": "cadac28b05bee1cfc9c8caeb2d4d16cae7f68fe4e36849209a3249865631c031",
+    "size": 205,
+    "status": 429
+   }
+  },
+  {
+   "item": {
+    "url": "https://4everland.io/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+    "offset": 0,
+    "length": 100
+   },
+   "contract": "0xc7EE0666B5d3564402880bc864FDc1AD366354f7",
+   "deploy_tx": "0xc58b54aaf79f9253a60bb70371319eaede60ed6da042d96ab8c92b43f1adeb63",
+   "tx": "0x46b8c182195213c10dc8d74af2db8819ac644e1c4398e22f84c39c2052778974",
+   "status": "UNDETERMINED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "disagree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "disagree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "disagree"
+   },
+   "result": {
+    "chunk": "PCFET0NUWVBFIGh0bWw+CjwhLS1baWYgbHQgSUUgN10+IDxodG1sIGNsYXNzPSJuby1qcyBpZTYgb2xkaWUiIGxhbmc9ImVuLVVTIj4gPCFbZW5kaWZdLS0+CjwhLS1baWYgSQ==",
+    "error": "",
+    "sha256": "5cbf05eef45b4a2485889f33ea8e45224bb907e8b8946fdd83ecb21e3835a653",
+    "size": 6733,
+    "status": 504
+   }
+  },
+  {
+   "item": {
+    "url": "https://ipfs.filebase.io/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+    "offset": 0,
+    "length": 100
+   },
+   "contract": "0x64975C5Ca7E93a6fB849EE60f50298857ca48dF7",
+   "deploy_tx": "0x75b13f55d5f43ef598fa80e881ea12b64d8fd9788e0d94027413be0851df2058",
+   "tx": "0x4e257d3431d133ce11e414307d1101f9e6652d6af24ff2eb874b74f7653fe101",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "result": {
+    "chunk": "eyJldmlkZW5jZUhhc2giOiIweGUwNDg0MmNkNmM1YmVjMzJhNzExZThhMmJhMTA2MDEzOWIwMzU0NjhkOTZiMTgyZGJmYmZmZjlkNjE5OWIwNTYiLCJldmlkZW5jZVBhdGgiOg==",
+    "error": "",
+    "sha256": "ecd45cb5d327043ba368266518ab81a48f15a6e7637eb44a5354141b7479d991",
+    "size": 3318,
+    "status": 200
+   }
+  },
+  {
+   "item": {
+    "url": "https://nftstorage.link/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+    "offset": 0,
+    "length": 100
+   },
+   "contract": "0x2a94738D71df5b83fa6213a24c26e3aC15138390",
+   "deploy_tx": "0x81ae7cd4b211ae017bcbb147661065d6e379736788b6a3b68b6aadf97d69b677",
+   "tx": "0xc5ef2edb106116ec2dd89c5fa39d60866f9edc03dc32925f7d01c0c7410ada78",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "result": {
+    "chunk": "VGhpcyBJUEZTIGdhdGV3YXkgaXMgc3dpdGNoaW5nIHRvIGEgc2VydmljZSB3b3JrZXIgZ2F0ZXdheSBvbmx5LiBTZWUgaHR0cHM6Ly9nYXRld2F5Y2hhbmdlcy5pcGZzLmlvIw==",
+    "error": "",
+    "sha256": "cadac28b05bee1cfc9c8caeb2d4d16cae7f68fe4e36849209a3249865631c031",
+    "size": 205,
+    "status": 429
+   }
+  },
+  {
+   "item": {
+    "url": "https://cloudflare-ipfs.com/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+    "offset": 0,
+    "length": 100
+   },
+   "contract": "0x5195357D3A091e2c6B09166Add634725187aDc29",
+   "deploy_tx": "0x842b944de4494c75f4dcb97fb08635cd2090cd4be5a3203407ad3991f4f5601f",
+   "tx": "0xbb5321d47241de0b4927d5b3ec33cf6103e0236ddfaebf0faa5826b91e7c29a5",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "result": {
+    "chunk": "",
+    "error": "{'causes': ['SENDING_REQUEST'], 'ctx': {'rust_error': 'error sending request for url (https://cloudflare-ipfs.com/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json)', 'url': 'https://cloudflare-ipfs.com/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/",
+    "sha256": "",
+    "size": 0,
+    "status": 0
+   }
+  }
+ ],
+ "finished": "2026-12-06 17:52:39"
+}

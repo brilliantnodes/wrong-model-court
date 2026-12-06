@@ -1,0 +1,94 @@
+{
+ "kind": "live",
+ "tag": "l3",
+ "network": "studionet",
+ "code_sha256": "2eb046bcdc31c7c745bba1d1b0ea0be6b0ba9765db7fcfe7d83b998bb5f6c784",
+ "rows": [
+  {
+   "case": "-",
+   "step": "deploy",
+   "contract": "0x88E74DCAA0Bc011eD2332c349771C5FbC909E85d",
+   "tx": "0xeaa7056c709d01f5ee7d25423a1d037e3a83c8f77251ec33949f44633daa5010",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS"
+  },
+  {
+   "case": "ds",
+   "step": "open_deal",
+   "role": "ds-buyer",
+   "contract": "0x88E74DCAA0Bc011eD2332c349771C5FbC909E85d",
+   "tx": "0x8427c8112135ff4727dcdb9060a8e8646a6988dffaa1d9b0b25f6900ac05fb45",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "5000000000000000000",
+   "result": {
+    "deal": 0,
+    "release_at": 29944387
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "at": "2026-12-06 17:07:11"
+  },
+  {
+   "case": "ds",
+   "step": "file_case",
+   "role": "ds-buyer",
+   "contract": "0x88E74DCAA0Bc011eD2332c349771C5FbC909E85d",
+   "tx": "0x0862209cfb7ba4216a5866499d8f7da0aff298a3a79db6f8cbeb2326758fcd07",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "1000000000000000000",
+   "result": {
+    "case": 0,
+    "deadline": 29953027,
+    "role": "BUYER"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "at": "2026-12-06 17:07:22"
+  },
+  {
+   "case": "ds",
+   "step": "hear",
+   "role": "ds-buyer",
+   "contract": "0x88E74DCAA0Bc011eD2332c349771C5FbC909E85d",
+   "tx": "0x21982b07530de4e943add3e6a78b824ea0b21e48cf779c47285bcde5a79e1e58",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "case": 0,
+    "code": "F_PUBLICATION",
+    "decision": "NO_RULING",
+    "detail": "no gateway served publication.json"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "at": "2026-12-06 17:12:16",
+   "attempt": 1
+  }
+ ],
+ "started": "2026-12-06 17:06:56",
+ "accounts": {
+  "deployer": "0xC9d4Af3B04401C65Aa3014989F97EBc8E496F560",
+  "ds-buyer": "0x63eFB841E06a074F19860a0314b8F295a53E975F",
+  "ds-seller": "0x9566bfF64E3e428Cc9906e0fC971a4A99911926D"
+ },
+ "contract": "0x88E74DCAA0Bc011eD2332c349771C5FbC909E85d",
+ "deploy_tx": "0xeaa7056c709d01f5ee7d25423a1d037e3a83c8f77251ec33949f44633daa5010"
+}

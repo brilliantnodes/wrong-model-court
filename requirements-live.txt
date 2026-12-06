@@ -1,0 +1,2 @@
+# the Studio tools (tools/live.py, probe.py, mirror.py), in their own venv
+genlayer-py==0.19.2

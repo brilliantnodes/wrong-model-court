@@ -1,0 +1,189 @@
+{
+ "tag": "rpc1",
+ "started": "2026-12-06 18:41:25",
+ "runs": [
+  {
+   "item": {
+    "url": "https://mainnet.base.org",
+    "post": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"eth_getTransactionReceipt\", \"params\": [\"0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62\"]}",
+    "length": 300
+   },
+   "contract": "0x21116391a415EbF008EE8cDc020A7Fb8b6EbbbCB",
+   "deploy_tx": "0x77c7d492d0286016f40e9da4fe9b5b645b4dec29d21b37892d40c277e27dd6d3",
+   "tx": "0xfe31d1a3736842fdf167f3782a5f519ff36052a643b5cf756bc4afbac228dced",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "result": {
+    "chunk": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjEsInJlc3VsdCI6eyJ0eXBlIjoiMHgyIiwic3RhdHVzIjoiMHgxIiwiY3VtdWxhdGl2ZUdhc1VzZWQiOiIweDE4NTIwOCIsImxvZ3MiOlt7ImFkZHJlc3MiOiIweDg2YjkyZGM0OGVmN2M1YTEyZGU2ZTQ0NDA5ZTgzYzhlZjM2NjU3ZmYiLCJ0b3BpY3MiOlsiMHhlZDJlNjVkM2M0N2U0YWJhODY5ODM0YWZkNWQyYzhiYzM4OWI4ZDNiNzRiMTcyNzM4YThiMDlhOGI1NjFkMDIwIiwiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBm",
+    "error": "",
+    "sha256": "d452997e4d75ec4afd12e0053262520d6cb83baad769558c933863b78f42008d",
+    "size": 5006,
+    "status": 200
+   }
+  },
+  {
+   "item": {
+    "url": "https://base-rpc.publicnode.com",
+    "post": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"eth_getTransactionReceipt\", \"params\": [\"0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62\"]}",
+    "length": 300
+   },
+   "contract": "0x127aC1C83845770c15760F516Ad4aA9aD4C30d42",
+   "deploy_tx": "0x2b4e0f026644fedc5b0d815915cb3ce8677fd4572d34f8919111054d6da3a333",
+   "tx": "0xcf8c2bd018107b46b056b8f9d86068546f8b2da6f4ff1f20db1534ef3504ec07",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "result": {
+    "chunk": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjEsInJlc3VsdCI6eyJ0eXBlIjoiMHgyIiwic3RhdHVzIjoiMHgxIiwiY3VtdWxhdGl2ZUdhc1VzZWQiOiIweDE4NTIwOCIsImxvZ3MiOlt7ImFkZHJlc3MiOiIweDg2YjkyZGM0OGVmN2M1YTEyZGU2ZTQ0NDA5ZTgzYzhlZjM2NjU3ZmYiLCJ0b3BpY3MiOlsiMHhlZDJlNjVkM2M0N2U0YWJhODY5ODM0YWZkNWQyYzhiYzM4OWI4ZDNiNzRiMTcyNzM4YThiMDlhOGI1NjFkMDIwIiwiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBm",
+    "error": "",
+    "sha256": "2c0bd02d377543651ac81670cc3f0e7bb50c632a177977f36f28f3117fdb825d",
+    "size": 5007,
+    "status": 200
+   }
+  },
+  {
+   "item": {
+    "url": "https://base.llamarpc.com",
+    "post": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"eth_getTransactionReceipt\", \"params\": [\"0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62\"]}",
+    "length": 300
+   },
+   "contract": "0xe602d084546b0f706ca08Dde2F1658B7884841Bb",
+   "deploy_tx": "0x2d56bd85498ea051d91e78c1cb4e40d8185bb03fe7c3c2fb5e29d27a0a148774",
+   "tx": "0x06159bfaa49bbe851f7ee2e093cf3793a4901fa2464c82bb97c168ac5a305ba1",
+   "status": "UNDETERMINED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "disagree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "disagree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "disagree"
+   },
+   "result": {
+    "chunk": "PCFET0NUWVBFIGh0bWw+PGh0bWwgbGFuZz0iZW4tVVMiPjxoZWFkPjx0aXRsZT5KdXN0IGEgbW9tZW50Li4uPC90aXRsZT48bWV0YSBodHRwLWVxdWl2PSJDb250ZW50LVR5cGUiIGNvbnRlbnQ9InRleHQvaHRtbDsgY2hhcnNldD1VVEYtOCI+PG1ldGEgaHR0cC1lcXVpdj0iWC1VQS1Db21wYXRpYmxlIiBjb250ZW50PSJJRT1FZGdlIj48bWV0YSBuYW1lPSJyb2JvdHMiIGNvbnRlbnQ9Im5vaW5kZXgsbm9mb2xsb3ciPjxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsaW5pdGlhbC1zY2Fs",
+    "error": "",
+    "sha256": "3746b5dc790b80defa0c31787828d94e8d1af0dce12f11a9d8b0e35c95ecf241",
+    "size": 5135,
+    "status": 403
+   }
+  },
+  {
+   "item": {
+    "url": "https://1rpc.io/base",
+    "post": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"eth_getTransactionReceipt\", \"params\": [\"0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62\"]}",
+    "length": 300
+   },
+   "contract": "0xac8E95B7cD694626F4a88290dDF6e6f5B8E04aFe",
+   "deploy_tx": "0x46a5a5b11a9f7c3471dab1cb6d53a09ec5b6336cc932e8933cb8397bc95af564",
+   "tx": "0x9f83ddf9d4a037d6210d49c6919fee3537edba0e55328f445d358c8089d2f351",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "disagree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "result": {
+    "chunk": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjEsInJlc3VsdCI6eyJ0eXBlIjoiMHgyIiwic3RhdHVzIjoiMHgxIiwiY3VtdWxhdGl2ZUdhc1VzZWQiOiIweDE4NTIwOCIsImxvZ3MiOlt7ImFkZHJlc3MiOiIweDg2YjkyZGM0OGVmN2M1YTEyZGU2ZTQ0NDA5ZTgzYzhlZjM2NjU3ZmYiLCJ0b3BpY3MiOlsiMHhlZDJlNjVkM2M0N2U0YWJhODY5ODM0YWZkNWQyYzhiYzM4OWI4ZDNiNzRiMTcyNzM4YThiMDlhOGI1NjFkMDIwIiwiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBm",
+    "error": "",
+    "sha256": "d452997e4d75ec4afd12e0053262520d6cb83baad769558c933863b78f42008d",
+    "size": 5006,
+    "status": 200
+   }
+  },
+  {
+   "item": {
+    "url": "https://base.drpc.org",
+    "post": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"eth_getTransactionReceipt\", \"params\": [\"0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62\"]}",
+    "length": 300
+   },
+   "contract": "0x4551E6c7bA65aA546c3c4Bed616a4d60c474626F",
+   "deploy_tx": "0x03124a85cff4a43e551bd5173e0d75b960e067856dd16d0d17d0d2a6c3e284b5",
+   "tx": "0x3dfdec7a3dcbeef5f268f7ac97f967204c773944a344721ef8d375e0d8fe69e7",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "result": {
+    "chunk": "eyJpZCI6MSwianNvbnJwYyI6IjIuMCIsInJlc3VsdCI6eyJ0eXBlIjoiMHgyIiwic3RhdHVzIjoiMHgxIiwiY3VtdWxhdGl2ZUdhc1VzZWQiOiIweDE4NTIwOCIsImxvZ3MiOlt7ImFkZHJlc3MiOiIweDg2YjkyZGM0OGVmN2M1YTEyZGU2ZTQ0NDA5ZTgzYzhlZjM2NjU3ZmYiLCJ0b3BpY3MiOlsiMHhlZDJlNjVkM2M0N2U0YWJhODY5ODM0YWZkNWQyYzhiYzM4OWI4ZDNiNzRiMTcyNzM4YThiMDlhOGI1NjFkMDIwIiwiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBm",
+    "error": "",
+    "sha256": "9754ccbfd827ea0c2038dfff3636f3a3449321f92cb79005cb4f433de75126e4",
+    "size": 5006,
+    "status": 200
+   }
+  },
+  {
+   "item": {
+    "url": "https://mainnet.base.org",
+    "post": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"eth_getTransactionReceipt\", \"params\": [\"0xabababababababababababababababababababababababababababababababab\"]}",
+    "length": 300
+   },
+   "contract": "0x26Fc0C05060BBAdeA2e121a90A36aB60708DAfCB",
+   "deploy_tx": "0xc0985aa74ba6990f96d8e17b46f40b81574a2d60eb9a6e28038f179d3f1a2429",
+   "tx": "0x99d18b003286327f2a40e7526b47e13506d38fb71406e648d5c94bb4d71be2ec",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "result": {
+    "chunk": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjEsInJlc3VsdCI6bnVsbH0=",
+    "error": "",
+    "sha256": "1b9f3e593e73354720f2329c7bc53c56abf4ef1c4ce38ecc7d6aa26c211b9685",
+    "size": 38,
+    "status": 200
+   }
+  },
+  {
+   "item": {
+    "url": "https://base-rpc.publicnode.com",
+    "post": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"eth_getTransactionReceipt\", \"params\": [\"0xabababababababababababababababababababababababababababababababab\"]}",
+    "length": 300
+   },
+   "contract": "0x32781001A06FD99aCF9BB16c4299BBCdf9d9072F",
+   "deploy_tx": "0xc2cefe1c221eba81a33299c6eb4081851566baf00a26f69285869b39f9f681bc",
+   "tx": "0xb1c496e98b0a67eb22769dc059017ba03c903938bfd5f30e77b1721294ea56aa",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "result": {
+    "chunk": "eyJqc29ucnBjIjoiMi4wIiwiZXJyb3IiOnsiY29kZSI6LTMyNjAyLCJtZXNzYWdlIjoiQXJjaGl2ZSByZXF1ZXN0cyByZXF1aXJlIGEgcGVyc29uYWwgdG9rZW4uIEdldCBvbmUgYXQ6IGh0dHBzOi8vd3d3LmFsbG5vZGVzLmNvbS9wdWJsaWNub2RlIn0sImlkIjoxfQo=",
+    "error": "",
+    "sha256": "9a9c4cad7278f824736e3f2579d619b818ecf0c17cab024fb739e1cb63fe82e8",
+    "size": 152,
+    "status": 403
+   }
+  }
+ ],
+ "finished": "2026-12-06 18:41:54"
+}

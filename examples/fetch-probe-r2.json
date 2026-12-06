@@ -1,0 +1,33 @@
+{
+ "tag": "r2",
+ "started": "2026-12-06 16:41:40",
+ "runs": [
+  {
+   "item": {
+    "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/epochs/34/deepseek-v4-pro/audits/0x6b6d047cf0f5732683f553d9470c53782b2931a88ea6ec6039fcf4bc9678e1ee/sellers/472f691400000000000000000000000000000000/evidence.json",
+    "offset": 0,
+    "length": 300000
+   },
+   "contract": "0x3Ea43873e7fe02D2DEDad630cE62c2D3e27f86a3",
+   "deploy_tx": "0x5de620046fc2a896945b817bb3ffcb5c498698005fb56a24e1b1b4778d2b0014",
+   "tx": "0x2700cbe8c8b05b39cfab366e7e6271b70e69866ec6d643642b426a784a18f49a",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "result": {
+    "chunk": "<400000 base64 chars omitted>",
+    "error": "",
+    "sha256": "16ad6a4ad91a1254da53af95f4cfc1c95817c07802820dc48f3a41768c9404d3",
+    "size": 669930,
+    "status": 200
+   }
+  }
+ ],
+ "finished": "2026-12-06 16:42:03"
+}

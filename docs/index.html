@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrong Model Court · an appeal court for AI "wrong model" verdicts</title>
+<meta name="description" content="A GenLayer Intelligent Contract that re-checks AntSeed 'wrong model' audits question by question, reruns the auditor's maths and settles an escrow. Independent demo by Brilliant Nodes.">
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:700;font-display:swap;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#0B0F1A;--ink2:#141a2a;--ink3:#1e2638;--paper:#F4F1EA;--muted:#9aa3b5;--gold:#F5B83D;--green:#3DDC97;--red:#FF6B5B;--line:#2a3348}
+*{box-sizing:border-box}
+html{background:var(--ink);color:var(--paper)}
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold);text-underline-offset:3px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,3.2vw,2.3rem);letter-spacing:-.01em}
+h3{font-size:1.15rem}
+.mono,code,td.num{font-family:"JetBrains Mono",monospace}
+code{background:var(--ink3);padding:.1em .35em;border-radius:4px;font-size:.88em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.hero{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{font-family:"JetBrains Mono",monospace;color:var(--gold);font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+.lede{font-size:1.25rem;max-width:760px;color:#dcd8cf}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:36px}
+.cols>*{min-width:0}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.card h3{margin-bottom:.4em}
+.tag{display:inline-block;font:700 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;padding:3px 8px;border-radius:999px;text-transform:uppercase}
+.t-red{background:rgba(255,107,91,.15);color:var(--red)}.t-green{background:rgba(61,220,151,.15);color:var(--green)}.t-gold{background:rgba(245,184,61,.15);color:var(--gold)}.t-mute{background:var(--ink3);color:var(--muted)}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+.note{color:var(--muted);font-size:.9rem}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.step{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.step::before{counter-increment:s;content:counter(s);font:700 1.6rem "Space Grotesk";color:var(--gold);display:block;margin-bottom:6px}
+.dots{display:grid;grid-template-columns:repeat(26,1fr);gap:4px;max-width:620px;margin:20px 0}
+.dot{aspect-ratio:1;border-radius:50%;background:#34405a}
+.dot.ok{background:#3a4a66}.dot.bad{background:var(--red)}.dot.na{background:transparent;border:1px dashed #3a4a66}.dot.struck{background:var(--gold)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+.stat{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-width:150px}
+.stat b{display:block;font:700 1.6rem "JetBrains Mono",monospace}
+.stat span{color:var(--muted);font-size:.82rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .75rem Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+tr.q{cursor:pointer}
+tr.q:hover{background:var(--ink2)}
+tr.q.on{background:rgba(245,184,61,.09)}
+tr.q.on td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+td.qt{max-width:430px;overflow-wrap:anywhere}
+.toggle{font:700 .7rem "JetBrains Mono";padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+tr.q.on .toggle{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.verdict{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:18px 0;position:sticky;top:8px;z-index:2}
+.verdict .big{font:700 1.9rem "Space Grotesk"}
+.big.UPHELD{color:var(--red)}.big.OVERTURNED{color:var(--green)}.big.INCONCLUSIVE{color:var(--gold)}
+.btn{font:600 .85rem Inter;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--ink3);color:var(--paper);cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.live td{font-size:.86rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font:13px/1.5 "JetBrains Mono",monospace;color:#d9e1f2}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.fine{color:var(--muted);font-size:.78rem}
+.disclaimer{border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:10px 14px;display:inline-block;font-size:.88rem;margin-top:22px}
+@media (max-width:800px){.cols,.outcomes{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}.dots{grid-template-columns:repeat(20,1fr)}td.qt{max-width:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Brilliant Nodes · GenLayer Intelligent Contract · test network</div>
+    <h1>Wrong Model Court</h1>
+    <p class="lede">An appeal court for AI "wrong model" verdicts. Independent AI validators re-check an auditor's questions one by one, strike the unfair ones, rerun the auditor's own maths, and pay out a held payment to whoever the evidence supports.</p>
+    <div class="cols">
+      <div class="card"><span class="tag t-red">The problem</span>
+        <h3>A label with no remedy</h3>
+        <p>AntSeed sells AI by model name. Its auditors ask sellers a hundred or more trivia questions with number answers and mark a seller <b>"wrong model"</b> when too many answers differ from the real model's. Some "wrong" answers are right, or the question is unclear. And the label never moves money: buyers get no refund, and a seller's only route is to ask the team or wait for a later clean audit.</p>
+      </div>
+      <div class="card"><span class="tag t-green">The fix</span>
+        <h3>An appeal on GenLayer</h3>
+        <p>A buyer asks for a refund, or a seller asks to be cleared. The court first checks the auditor's own records and their fingerprints. Then each validator's AI rules every disputed question <b>fair</b> or <b>unfair</b>, and the contract reruns the auditor's own maths. The verdict stands, falls, or is too close to call, and the held payment goes to whoever the evidence supports.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:22px" id="asof"></p>
+    <div class="disclaimer">Independent demo, not affiliated with or endorsed by AntSeed, Internet Court or GenLayer. Test tokens only, never real money.</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>How a case runs</h2>
+    <div class="steps">
+      <div class="step"><h3>Check the records</h3><p class="note">The auditor's record on the public blockchain names a fingerprint for its files. Every file must match it, and two independent blockchain gateways must agree. Records that don't exist: case thrown out, filer loses the deposit.</p></div>
+      <div class="step"><h3>Can it be appealed?</h3><p class="note">Only "wrong model" verdicts from the trivia questions, and only if the court gets the auditor's own numbers exactly. A verdict no ruling could change is upheld right there.</p></div>
+      <div class="step"><h3>Rule each question</h3><p class="note">Each validator's own AI says fair or unfair for every mismatch. It is never asked which AI the seller runs.</p></div>
+      <div class="step"><h3>Rerun and pay</h3><p class="note">Code reruns the auditor's test without the unfair questions. Paying one side everything needs several validators to agree; otherwise the money splits.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="case">
+  <div class="wrap">
+    <span class="tag t-gold">A real case</span>
+    <h2 id="case-title">One real audit, start to finish</h2>
+    <p id="case-intro"></p>
+    <div class="dots" id="dots" aria-label="Each dot is one question; red ones were marked wrong"></div>
+    <p class="note">Each dot is one question in this audit. <span style="color:var(--red)">Red</span>: marked wrong. Dashed: the seller's answer could not be read (not counted). <span style="color:var(--gold)">Gold</span>: struck by you below.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<section id="jury">
+  <div class="wrap">
+    <h2>Be the jury</h2>
+    <p>These are the questions the seller "got wrong", exactly as the auditor recorded them (questions are machine-generated, so some read oddly). Click a row to strike a question you think is unfair. The verdict below is recomputed in your browser with the same rule the contract uses.</p>
+    <div class="verdict">
+      <div><div class="note">Outcome</div><div class="big" id="v-out">UPHELD</div></div>
+      <div class="mono" id="v-num"></div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="b-ours">Strike the clearest three</button>
+        <button class="btn" id="b-live">Show the live jury's strikes</button>
+        <button class="btn" id="b-clear">Clear</button>
+      </div>
+    </div>
+    <p class="note" id="v-explain"></p>
+    <div style="overflow-x:auto"><table id="qtable"><thead><tr><th>#</th><th>Question (as generated)</th><th>Expected</th><th>Seller</th><th>Graded</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="note">"Expected" is the advertised model's usual answer. A row marked <span class="tag t-mute">unstable</span> is one where the advertised model itself did not always give that answer; striking it also removes it from the baseline, which makes the test stricter, not looser.</p>
+  </div>
+</section>
+
+<section id="live">
+  <div class="wrap">
+    <span class="tag t-green">Live on GenLayer Studio</span>
+    <h2>What the validators did</h2>
+    <p class="note" id="contract-line"></p>
+    <p id="live-intro"></p>
+    <div style="overflow-x:auto"><table class="live" id="livetable"><thead><tr><th>Real audit</th><th>What happened</th><th>Transaction</th></tr></thead><tbody></tbody></table></div>
+    <h3 style="margin-top:36px">How different AI models read the same 24 questions</h3>
+    <p class="note" id="jury-intro"></p>
+    <div style="overflow-x:auto"><table class="live" id="jurytable"><thead><tr><th>AI model (test-network validator)</th><th>Questions struck</th><th>Bismuth question</th><th>Outcome alone</th><th>Transaction</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Three outcomes, one rule</h2>
+    <div class="outcomes">
+      <div class="card"><span class="tag t-red">Upheld</span><p>The "wrong model" verdict still stands even if one more question were struck. <b>The buyer is refunded.</b></p></div>
+      <div class="card"><span class="tag t-green">Overturned</span><p>The verdict falls even if one fewer question were struck. <b>The seller is paid.</b></p></div>
+      <div class="card"><span class="tag t-gold">Too close to call</span><p>A single question decides it, or the jury is not decisive. <b>The payment is split.</b></p></div>
+    </div>
+    <p style="margin-top:22px;font-size:1.15rem"><b>When the AI jury can't agree, nobody wins outright: the money splits.</b></p>
+    <p class="note">Paying everything to one side needs several validators to reach that answer on their own reading. A split needs more than one juror too: the others must reach the split themselves, or must have found every question the lead juror struck unfair as well. A hearing where no agreement forms within an hour ends in the split. A case whose records never check out is thrown out instead, never split. Audits that flagged a seller for other reasons (how it counts words, whether it repeats text back) have no answers to re-check: the case is dismissed.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Use it</h2>
+    <div class="cols">
+      <div><h3>Check an audit before filing</h3>
+<pre>python tools/court.py check \
+  --cid bafybei...  --tx 0x... --epoch 34 \
+  --peer &lt;seller id&gt; --model deepseek-v4-pro</pre>
+        <p class="note">Runs the contract's own records check on your machine and prints whether the case can be appealed and which questions would go to the jury, before anyone pays a deposit. Add <code>--offline tests/fixtures</code> to try it on the redacted copies with no network. Standard library only.</p></div>
+      <div><h3>For AI agents</h3>
+        <p><a href="https://github.com/brilliantnodes/wrong-model-court/blob/main/SKILL.md">SKILL.md</a> is an Internet Court connector skill: it tells an agent how to check, open a deal, file, verify, hear and withdraw, how the result maps to Internet Court's continue / revoke / escalate decisions, and what the court never claims.</p>
+        <h3>Source</h3>
+        <p><a href="https://github.com/brilliantnodes/wrong-model-court">github.com/brilliantnodes/wrong-model-court</a>: contract, design, tests on real evidence, live records.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Built by Brilliant Nodes on GenLayer.</b></p>
+    <p><b>Independent demo, not affiliated with or endorsed by AntSeed, Internet Court or GenLayer.</b></p>
+    <p id="fine"></p>
+    <p>Related work: Passport (model-family probing on GenLayer; its own disclaimer is why this court never identifies models) and AI-Inference-Escrow-By-Gatewayz (inference escrow released by GenLayer verdicts on output quality). Internet Court (internetcourt.org) describes the pattern of agreed terms, escrow and a GenLayer judge; AntSeed is one of its founding partners. AntSeed's statistical rule was reimplemented from its documentation; no AntSeed code is used.</p>
+    <p>Independent demo by Brilliant Nodes, not affiliated with or endorsed by AntSeed, Internet Court or GenLayer. Sellers are shown by shortened ids; nothing here says any seller cheated or was cheated. Fonts: Space Grotesk, Inter, JetBrains Mono (SIL OFL), served locally.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = window.WMC, C = W.cases.ds, D = C.disputed, F = C.facts;
+  var ALPHA = parseFloat(F.alpha), CONF = parseFloat(F.conf);
+  var $ = function (id) { return document.getElementById(id); };
+  var pct = function (p) { p = parseFloat(p); return p < 0.0001 ? p.toExponential(1) : (p * 100).toFixed(2) + "%"; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+
+  // ---- the contract's rule, in JavaScript (same formulas as contracts/wrong_model_court.py)
+  function lgamma(x) { // Lanczos approximation
+    var g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+      12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+    x -= 1; var a = c[0], t = x + g + 0.5;
+    for (var i = 1; i < g + 2; i++) a += c[i] / (x + i);
+    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  }
+  function logpmf(k, n, p) {
+    if (p <= 0) return k === 0 ? 0 : -Infinity;
+    if (p >= 1) return k === n ? 0 : -Infinity;
+    return lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1) + k * Math.log(p) + (n - k) * Math.log1p(-p);
+  }
+  function sf(h, n, p) { if (h <= 0) return 1; if (h > n) return 0; var s = 0; for (var k = h; k <= n; k++) s += Math.exp(logpmf(k, n, p)); return Math.min(1, s); }
+  function cdf(k, n, p) { if (k < 0) return 0; if (k >= n) return 1; var s = 0; for (var i = 0; i <= k; i++) s += Math.exp(logpmf(i, n, p)); return Math.min(1, s); }
+  function cpUpper(k, n, conf) { if (n <= 0 || k >= n) return 1; var lo = 0, hi = 1; for (var i = 0; i < 100; i++) { var m = (lo + hi) / 2; if (cdf(k, n, m) > 1 - conf) lo = m; else hi = m; } return (lo + hi) / 2; }
+  function rerun(struck) {
+    var k = struck.length, bad = 0;
+    struck.forEach(function (j) { bad += C.calib_bad[D[j].i]; });
+    var h = F.h - k, n = F.n - k, sh = F.self_h - bad, sn = F.self_n - k;
+    var p0 = cpUpper(sh, sn, CONF), p = sf(h, n, p0);
+    var pPlus = (h >= 1 && n >= 2) ? sf(h - 1, n - 1, p0) : 1, pMinus = k >= 1 ? sf(h + 1, n + 1, p0) : p;
+    var out = pPlus < ALPHA ? "UPHELD" : ((pMinus >= ALPHA && p >= ALPHA) ? "OVERTURNED" : "INCONCLUSIVE");
+    return {out: out, h: h, n: n, p0: p0, p: p, k: k};
+  }
+
+  // ---- the case
+  var A = W.antscan;
+  $("asof").textContent = "As of " + A.as_of + ", antscan.co shows " + A.audits + " audits recorded on Base and " + A.diff_services + " services whose latest result is \"wrong model\".";
+  $("case-title").textContent = "Seller " + C.seller + "… sold as " + C.model + ": marked \"wrong model\"";
+  $("case-intro").innerHTML = "AntSeed audit published at Base block <span class=mono>" + C.block.toLocaleString("en-US") + "</span> (epoch " + C.epoch +
+    "). The auditor asked " + C.match_vector.length + " questions. " + F.n + " answers could be read, and <b>" + F.h + "</b> were marked wrong. " +
+    "Judged against how often the real model disagrees with itself, that is unlikely enough to call it a different model: chance " +
+    "<b class=mono>" + (C.auditor_stats.p * 100).toFixed(2) + "%</b>, under the <span class=mono>" + (ALPHA * 100) + "%</span> limit. A borderline case.";
+  var dots = $("dots");
+  C.match_vector.forEach(function (x, i) {
+    var d = document.createElement("div");
+    d.className = "dot " + (x === 0 ? "bad" : (x === 1 ? "ok" : "na"));
+    d.dataset.i = i; dots.appendChild(d);
+  });
+  $("stats").innerHTML = [
+    [F.h + " / " + F.n, "answers marked wrong"],
+    [(C.auditor_stats.p0 * 100).toFixed(1) + "%", "baseline: how often the real model may disagree with itself"],
+    [(C.auditor_stats.p * 100).toFixed(2) + "%", "chance of this many by luck (limit " + ALPHA * 100 + "%)"],
+    ["exact", "court's recomputation vs the auditor's"]
+  ].map(function (s) { return '<div class="stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("");
+
+  // ---- the jury table
+  var struck = {};
+  var tb = document.querySelector("#qtable tbody");
+  D.forEach(function (q, j) {
+    var tr = document.createElement("tr");
+    tr.className = "q"; tr.dataset.j = j;
+    tr.innerHTML = "<td class=num>" + (j + 1) + "</td><td class=qt>" + esc(q.q) + (q.stable ? "" : ' <span class="tag t-mute">unstable</span>') +
+      "</td><td class=num>" + esc(q.ref) + "</td><td class=num>" + esc(q.seller) + "</td><td class=note>" + esc(q.tol) +
+      '</td><td><button class="toggle" aria-pressed="false">strike</button></td>';
+    tr.addEventListener("click", function () { struck[j] = !struck[j]; render(); });
+    tb.appendChild(tr);
+  });
+  function render() {
+    var list = Object.keys(struck).filter(function (k) { return struck[k]; }).map(Number).sort(function (a, b) { return a - b; });
+    var r = rerun(list);
+    $("v-out").textContent = r.out === "INCONCLUSIVE" ? "TOO CLOSE TO CALL" : r.out;
+    $("v-out").className = "big " + r.out;
+    $("v-num").innerHTML = r.k + " struck · " + r.h + " / " + r.n + " wrong · chance " + (r.p * 100).toFixed(2) + "% vs " + ALPHA * 100 + "%";
+    $("v-explain").textContent = r.out === "UPHELD" ? "The verdict stands: the buyer would be refunded." :
+      r.out === "OVERTURNED" ? "The verdict falls under the auditor's own test: the seller would be paid." :
+      "One question decides it: the payment would be split.";
+    if (list.length > C.max_strikes) $("v-explain").textContent += " (A juror striking more than " + C.max_strikes + " questions would not be counted.)";
+    document.querySelectorAll("tr.q").forEach(function (tr) {
+      var on = !!struck[tr.dataset.j]; tr.classList.toggle("on", on);
+      tr.querySelector(".toggle").setAttribute("aria-pressed", on); tr.querySelector(".toggle").textContent = on ? "struck" : "strike";
+    });
+    document.querySelectorAll(".dot").forEach(function (d) { d.classList.remove("struck"); });
+    list.forEach(function (j) { var d = dots.children[D[j].i]; if (d) d.classList.add("struck"); });
+  }
+  function idx(re) { for (var j = 0; j < D.length; j++) if (re.test(D[j].q)) return j; return -1; }
+  $("b-ours").addEventListener("click", function () {
+    struck = {}; [/bismuth/i, /Pion_nucleon/i, /Ophioglossum/i].forEach(function (re) { var j = idx(re); if (j >= 0) struck[j] = true; }); render();
+  });
+  $("b-clear").addEventListener("click", function () { struck = {}; render(); });
+
+  // ---- live records
+  var live = W.live || [], ex = W.explorer;
+  var finals = live.filter(function (r) { return r.step === "final"; });
+  var dsFinal = finals.filter(function (r) { return r.case === "ds" && r.outcome && r.struck_ids; })[0];
+  $("b-live").addEventListener("click", function () {
+    struck = {};
+    if (dsFinal && dsFinal.struck_ids) dsFinal.struck_ids.forEach(function (id) { D.forEach(function (q, j) { if (q.id === id) struck[j] = true; }); });
+    render();
+  });
+  if (!dsFinal) $("b-live").style.display = "none";
+  var names = {ds: "Borderline: 24 of 120 marked wrong (seller " + C.seller + "…)", gem: "Flagged for word counting (seller " + W.cases.gem.seller + "…)",
+    gpt: "Clear: 37 of 100 wrong (seller " + W.cases.gpt.seller + "…)", attack: "Attack: a case citing a record that does not exist, then the real audit"};
+  var K = W.contract || {};
+  $("contract-line").innerHTML = K.address ? "Final contract on GenLayer Studio (GenLayer's test network): <a class=mono href=\"" + ex + "/address/" + K.address + "\">" +
+    K.address.slice(0, 12) + "…</a>, code fingerprint <span class=mono>" + String(K.code_sha256).slice(0, 12) + "…</span> (the file in the repository)." : "";
+  $("live-intro").textContent = live.length ? "Recorded results of the final contract. For a decision on the questions, the lead validator's AI ruled and other validators re-checked the records and the arithmetic and reached the same outcome with their own AI. Records checks need no AI. Every attempt, including earlier versions of the rules, is in PROGRESS.md." :
+    "Live runs are recorded in PROGRESS.md.";
+  function plain(r) {
+    if (r.code === "NE_RECEIPT") return ["Dismissed: the cited blockchain record does not exist. The seller's deposit went to the buyer.", r.code];
+    if (r.code === "NE_NOT_QUESTIONS") return ["Dismissed: flagged for word counting, nothing to re-check.", r.code];
+    if (r.by_code) return ["Verdict upheld at the records check: no ruling on any question could change it. Buyer refunded.", "UPHELD by code"];
+    if (r.outcome === "OVERTURNED") return ["Verdict overturned: " + (r.rerun ? r.rerun.k + " of " + D.length + " questions found unfair. " : "") + "Seller paid.", "OVERTURNED"];
+    if (r.outcome === "UPHELD") return ["Verdict upheld: buyer refunded.", "UPHELD"];
+    if (r.outcome === "INCONCLUSIVE") return ["Too close to call: the money split.", "INCONCLUSIVE"];
+    return [r.decision || r.status || "", r.code || ""];
+  }
+  var ltb = document.querySelector("#livetable tbody");
+  live.filter(function (r) { return r.step === "hear" || r.step === "verify"; }).forEach(function (r) {
+    var pl = plain(r), tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + esc(names[r.case] || r.case) + "</td><td>" + esc(pl[0]) + " <span class=fine>" + esc(pl[1]) + "</span></td><td class=mono>" +
+      (r.tx ? '<a href="' + ex + "/tx/" + r.tx + '">' + r.tx.slice(0, 12) + "…</a>" : "") + "</td>";
+    ltb.appendChild(tr);
+  });
+  var J = (W.jury || []).filter(function (r) { return r.tx; });
+  var jb = document.querySelector("#jurytable tbody"), B = idx(/bismuth/i);
+  var ok = J.filter(function (r) { return !r.code; }), withB = ok.filter(function (r) { return r.struck.indexOf(B) >= 0; });
+  var models = {}; J.forEach(function (r) { models[r.model] = 1; });
+  $("jury-intro").textContent = J.length ? ("We sent the court's exact question sheet to " + J.length + " test-network validators, which ran " + Object.keys(models).length + " different AI models (a measurement contract, not the court). " +
+    ok.length + " gave a usable answer. They disagree a lot on how many questions are unfair, from none to " + Math.max.apply(null, ok.map(function (r) { return r.struck.length; })) +
+    ", but " + withB.length + " of the " + ok.filter(function (r) { return r.struck.length; }).length + " that struck anything struck the bismuth question. That is why, in the court, paying one side needs several validators to reach the answer on their own, and a split needs other jurors to back every struck question.") : "";
+  J.forEach(function (r) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + esc(r.model) + "</td><td class=mono>" + (r.code ? "no usable answer" : r.struck.length + " of " + D.length) + "</td><td>" +
+      (r.code ? "" : (r.struck.indexOf(B) >= 0 ? "struck" : "kept")) + "</td><td class=mono>" + esc(r.outcome ? (r.outcome === "INCONCLUSIVE" ? "TOO CLOSE TO CALL" : r.outcome) : "") +
+      '</td><td class=mono><a href="' + ex + "/tx/" + r.tx + '">' + r.tx.slice(0, 12) + "…</a></td>";
+    jb.appendChild(tr);
+  });
+  $("fine").innerHTML = "Fine print. Evidence: IPFS <span class=mono>" + C.cid + "</span>, Base transaction <span class=mono>" + C.base_tx.slice(0, 18) + "…</span>, block " +
+    C.block + ", on-chain evidence hash <span class=mono>" + C.evidence_hash.slice(0, 16) + "…</span>. Test: baseline p0 is the one-sided Clopper-Pearson upper bound (" +
+    CONF + ") of the reference's calibration mismatch rate (" + F.self_h + "/" + F.self_n + "); chance = P(X ≥ wrong | Binomial(read answers, p0)); \"wrong model\" when below " + ALPHA + ".";
+  render();
+})();
+</script>
+</body>
+</html>

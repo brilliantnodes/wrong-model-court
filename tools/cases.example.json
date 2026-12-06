@@ -1,0 +1,23 @@
+{
+ "ds": {
+  "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+  "tx": "0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62",
+  "model": "deepseek-v4-pro",
+  "filer": "buyer",
+  "peer": "<the seller's 40-hex AntSeed peer id: open publication.json in the CID, or antscan.co>"
+ },
+ "gem": {
+  "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+  "tx": "0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111",
+  "model": "gemini-4-neon",
+  "filer": "buyer",
+  "peer": "<the seller's 40-hex AntSeed peer id: open publication.json in the CID, or antscan.co>"
+ },
+ "gpt": {
+  "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
+  "tx": "0x353e35e87116cdb716493ff2c1bdf1fc9b51ea499e323edd7816287de954a944",
+  "model": "gpt-6.2-astra",
+  "filer": "seller",
+  "peer": "<the seller's 40-hex AntSeed peer id: open publication.json in the CID, or antscan.co>"
+ }
+}

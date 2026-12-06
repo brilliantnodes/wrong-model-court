@@ -1,0 +1,4 @@
+The files in this folder are redacted, re-anchored copies of public AntSeed audit records (IPFS and Base):
+seller and buyer peer ids masked, network addresses removed, hash chain recomputed (see SOURCES.md and tools/redact.py).
+They are evidence data, not code, and are not covered by the repository's MIT licence. The originals are public at the
+IPFS CIDs and Base transactions listed in SOURCES.md; MANIFEST.json lists their original SHA-256 hashes.

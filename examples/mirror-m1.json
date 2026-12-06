@@ -1,0 +1,317 @@
+{
+ "tag": "m1",
+ "at": "2026-12-06 16:45:41",
+ "contracts": {
+  "m0": [
+   "0x86Aea1668C105c49e2e471A03A7A90AF3Ee74783",
+   "0xe9cbb7da28f058d756405e609e5a61681cdbaeffc9c124c91b446d945a19b6d9"
+  ],
+  "m1": [
+   "0xD3e03E0fF89c6cD9C69DA3608B0734CFb59eDA13",
+   "0xe2564ef522b7cebaf7300a7a3aa8efa8bec5526d6af6124e1b3dad29eafd8668"
+  ],
+  "m2": [
+   "0x386215134fbbf48F74eca59e86DA9919C768d30A",
+   "0xa630cc3ac8c2459932dabc70e4190819b0606b58f32392cc780c88899dac13f6"
+  ],
+  "m3": [
+   "0x7F51501277cD8e4D6e1066A227623E8BD58959EB",
+   "0x4b96dfed3f820d46910a89401b5d9a31b3532bb417348c801f6b97a6c6d91270"
+  ]
+ },
+ "files": [
+  {
+   "out": "tests/fixtures/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+   "bytes": 3318,
+   "sha256": "ecd45cb5d327043ba368266518ab81a48f15a6e7637eb44a5354141b7479d991",
+   "expected": "",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/submissions/0xc842d97e9e0060f617849924d5d2054f75092937bdc194ec9ae3dd9ad4102f5c/deepseek-v4-pro.evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/submissions/0xc842d97e9e0060f617849924d5d2054f75092937bdc194ec9ae3dd9ad4102f5c/deepseek-v4-pro.evidence.json",
+   "bytes": 7616,
+   "sha256": "e04842cd6c5bec32a711e8a2ba1060139b035468d96b182dbfbfff9d6199b056",
+   "expected": "e04842cd6c5bec32a711e8a2ba1060139b035468d96b182dbfbfff9d6199b056",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/epochs/34/deepseek-v4-pro/audits/0x6b6d047cf0f5732683f553d9470c53782b2931a88ea6ec6039fcf4bc9678e1ee/sellers/472f691400000000000000000000000000000000/evidence.json.gz",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/epochs/34/deepseek-v4-pro/audits/0x6b6d047cf0f5732683f553d9470c53782b2931a88ea6ec6039fcf4bc9678e1ee/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "bytes": 669930,
+   "sha256": "16ad6a4ad91a1254da53af95f4cfc1c95817c07802820dc48f3a41768c9404d3",
+   "expected": "16ad6a4ad91a1254da53af95f4cfc1c95817c07802820dc48f3a41768c9404d3",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/base/receipt-0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62.json",
+   "url": "https://mainnet.base.org",
+   "bytes": 5006,
+   "sha256": "d452997e4d75ec4afd12e0053262520d6cb83baad769558c933863b78f42008d",
+   "expected": "",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/publication.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/publication.json",
+   "bytes": 2529,
+   "sha256": "f62aad9d4fce81b4964f4d93e0870d1919f9b2b1d345899c473956d64b5530b1",
+   "expected": "",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/submissions/0xc71502a754eac40311ae5fa53e5fb85132931466779337e74e357c63f3951769/gemini-4-neon.evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/submissions/0xc71502a754eac40311ae5fa53e5fb85132931466779337e74e357c63f3951769/gemini-4-neon.evidence.json",
+   "bytes": 6828,
+   "sha256": "011a2e0d8c72f8558ddb5bfab1a67d6c8318c890d9fa7f4b08ca4550dfa6bde2",
+   "expected": "011a2e0d8c72f8558ddb5bfab1a67d6c8318c890d9fa7f4b08ca4550dfa6bde2",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/epochs/34/gemini-4-neon/audits/0xbfec61c719419422fcf267f556668314db5455aa93737f7269c79b0784530ba0/sellers/472f691400000000000000000000000000000000/evidence.json.gz",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/epochs/34/gemini-4-neon/audits/0xbfec61c719419422fcf267f556668314db5455aa93737f7269c79b0784530ba0/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "bytes": 519675,
+   "sha256": "02ea87e33c07fb8b57424161bbc1ff026a2682a1614abc1d65a6b7c1b383421d",
+   "expected": "02ea87e33c07fb8b57424161bbc1ff026a2682a1614abc1d65a6b7c1b383421d",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/base/receipt-0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111.json",
+   "url": "https://mainnet.base.org",
+   "bytes": 5013,
+   "sha256": "7c207bd4cc77054e57bcd88fa6028b9da02a413502d9d418df3a207fd2ce0246",
+   "expected": "",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/publication.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/publication.json",
+   "bytes": 2787,
+   "sha256": "6c76c1e4b1d246d1b6bf8e81cf939d6de6fedbd67288b52d8b3909f93c6db6ac",
+   "expected": "",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/submissions/0x5f9ccaeb1cbda3983d4ff1888f724b4bf1a182387ff5d3e67f161612ba378f1c/gpt-6.2-astra.evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/submissions/0x5f9ccaeb1cbda3983d4ff1888f724b4bf1a182387ff5d3e67f161612ba378f1c/gpt-6.2-astra.evidence.json",
+   "bytes": 7361,
+   "sha256": "d549cc13a8f60a5be49469766b20287a326e0eb920464c914a7c1569c7fa9145",
+   "expected": "d549cc13a8f60a5be49469766b20287a326e0eb920464c914a7c1569c7fa9145",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/4ae1f7ab00000000000000000000000000000000/evidence.json.gz",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/4ae1f7ab00000000000000000000000000000000/evidence.json",
+   "bytes": 500774,
+   "sha256": "9fefd67c20f94e4534c5aa796cc37305d755d8f11145c613db8a14b71e8ee257",
+   "expected": "9fefd67c20f94e4534c5aa796cc37305d755d8f11145c613db8a14b71e8ee257",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/7e99054900000000000000000000000000000000/evidence.json.gz",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/7e99054900000000000000000000000000000000/evidence.json",
+   "bytes": 535819,
+   "sha256": "cf60d8d02457321e4f2da86e90e1f4d01aa8fc4fe3800edd3d603dbe68e44a96",
+   "expected": "cf60d8d02457321e4f2da86e90e1f4d01aa8fc4fe3800edd3d603dbe68e44a96",
+   "ok": true
+  },
+  {
+   "out": "tests/fixtures/base/receipt-0x353e35e87116cdb716493ff2c1bdf1fc9b51ea499e323edd7816287de954a944.json",
+   "url": "https://mainnet.base.org",
+   "bytes": 7659,
+   "sha256": "9dc9178117a0936e34ee1c4a00885d19e789f28d5e927ce0a97bafa101a6001f",
+   "expected": "",
+   "ok": true
+  }
+ ],
+ "slices": [
+  {
+   "out": "tests/fixtures/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/epochs/34/gemini-4-neon/audits/0xbfec61c719419422fcf267f556668314db5455aa93737f7269c79b0784530ba0/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/epochs/34/gemini-4-neon/audits/0xbfec61c719419422fcf267f556668314db5455aa93737f7269c79b0784530ba0/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "offset": 0,
+   "contract": "0x7F51501277cD8e4D6e1066A227623E8BD58959EB",
+   "tx": "0x35b4787fe30985a03202050a1dbb1235b3dd8cbd260ccf857004af6aaad9a55e",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 519675,
+   "sha256": "02ea87e33c07fb8b57424161bbc1ff026a2682a1614abc1d65a6b7c1b383421d"
+  },
+  {
+   "out": "tests/fixtures/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/epochs/34/gemini-4-neon/audits/0xbfec61c719419422fcf267f556668314db5455aa93737f7269c79b0784530ba0/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/epochs/34/gemini-4-neon/audits/0xbfec61c719419422fcf267f556668314db5455aa93737f7269c79b0784530ba0/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "offset": 400000,
+   "contract": "0x86Aea1668C105c49e2e471A03A7A90AF3Ee74783",
+   "tx": "0x290f2b92af01fd9439bd9a391b41708530a396f2e2f6d1b974c0f5c6d940fdc5",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 519675,
+   "sha256": "02ea87e33c07fb8b57424161bbc1ff026a2682a1614abc1d65a6b7c1b383421d"
+  },
+  {
+   "out": "tests/fixtures/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/publication.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/publication.json",
+   "offset": 0,
+   "contract": "0xD3e03E0fF89c6cD9C69DA3608B0734CFb59eDA13",
+   "tx": "0x8e0e04f14c4595c70e6db746dea1ceef5f0185b88ef2a55c6e828cff22bee584",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 2529,
+   "sha256": "f62aad9d4fce81b4964f4d93e0870d1919f9b2b1d345899c473956d64b5530b1"
+  },
+  {
+   "out": "tests/fixtures/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/submissions/0xc71502a754eac40311ae5fa53e5fb85132931466779337e74e357c63f3951769/gemini-4-neon.evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq/submissions/0xc71502a754eac40311ae5fa53e5fb85132931466779337e74e357c63f3951769/gemini-4-neon.evidence.json",
+   "offset": 0,
+   "contract": "0x386215134fbbf48F74eca59e86DA9919C768d30A",
+   "tx": "0xa8ef4395d3d5b68b673ad7472af81f8b27a730e0faa3aa08bcf60c6dc9bf8c38",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 6828,
+   "sha256": "011a2e0d8c72f8558ddb5bfab1a67d6c8318c890d9fa7f4b08ca4550dfa6bde2"
+  },
+  {
+   "out": "tests/fixtures/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/epochs/34/deepseek-v4-pro/audits/0x6b6d047cf0f5732683f553d9470c53782b2931a88ea6ec6039fcf4bc9678e1ee/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/epochs/34/deepseek-v4-pro/audits/0x6b6d047cf0f5732683f553d9470c53782b2931a88ea6ec6039fcf4bc9678e1ee/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "offset": 0,
+   "contract": "0x386215134fbbf48F74eca59e86DA9919C768d30A",
+   "tx": "0x0ca8111d73c8471e8d9777703c0512b3964ddb2fd407bbc914a21aaf8efb9860",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 669930,
+   "sha256": "16ad6a4ad91a1254da53af95f4cfc1c95817c07802820dc48f3a41768c9404d3"
+  },
+  {
+   "out": "tests/fixtures/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/epochs/34/deepseek-v4-pro/audits/0x6b6d047cf0f5732683f553d9470c53782b2931a88ea6ec6039fcf4bc9678e1ee/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/epochs/34/deepseek-v4-pro/audits/0x6b6d047cf0f5732683f553d9470c53782b2931a88ea6ec6039fcf4bc9678e1ee/sellers/472f691400000000000000000000000000000000/evidence.json",
+   "offset": 400000,
+   "contract": "0x7F51501277cD8e4D6e1066A227623E8BD58959EB",
+   "tx": "0xfc532b8541048f6b06f75fee17f2590d0cf9991e89435e0fc52fea0da7683e81",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 669930,
+   "sha256": "16ad6a4ad91a1254da53af95f4cfc1c95817c07802820dc48f3a41768c9404d3"
+  },
+  {
+   "out": "tests/fixtures/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/publication.json",
+   "offset": 0,
+   "contract": "0x86Aea1668C105c49e2e471A03A7A90AF3Ee74783",
+   "tx": "0x8383b3b9e80e4ebdb541ab26e11c526945b7fac6f79643b67a7dd0707e4d0799",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 3318,
+   "sha256": "ecd45cb5d327043ba368266518ab81a48f15a6e7637eb44a5354141b7479d991"
+  },
+  {
+   "out": "tests/fixtures/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/submissions/0xc842d97e9e0060f617849924d5d2054f75092937bdc194ec9ae3dd9ad4102f5c/deepseek-v4-pro.evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm/submissions/0xc842d97e9e0060f617849924d5d2054f75092937bdc194ec9ae3dd9ad4102f5c/deepseek-v4-pro.evidence.json",
+   "offset": 0,
+   "contract": "0xD3e03E0fF89c6cD9C69DA3608B0734CFb59eDA13",
+   "tx": "0xef968f2740045c016f9cf1ee3bf32155cb3cd86b3b219c46c3a26429f36b4b4a",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 7616,
+   "sha256": "e04842cd6c5bec32a711e8a2ba1060139b035468d96b182dbfbfff9d6199b056"
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/4ae1f7ab00000000000000000000000000000000/evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/4ae1f7ab00000000000000000000000000000000/evidence.json",
+   "offset": 0,
+   "contract": "0x86Aea1668C105c49e2e471A03A7A90AF3Ee74783",
+   "tx": "0x3b6e46228f9afb1a1830fa719575cce2022a1777f91d2098c63f4cc649cc276f",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 500774,
+   "sha256": "9fefd67c20f94e4534c5aa796cc37305d755d8f11145c613db8a14b71e8ee257"
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/4ae1f7ab00000000000000000000000000000000/evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/4ae1f7ab00000000000000000000000000000000/evidence.json",
+   "offset": 400000,
+   "contract": "0xD3e03E0fF89c6cD9C69DA3608B0734CFb59eDA13",
+   "tx": "0xac040276d23067ef04695ea60abdf9638171d571670669ad35ab0d82e40f49a1",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 500774,
+   "sha256": "9fefd67c20f94e4534c5aa796cc37305d755d8f11145c613db8a14b71e8ee257"
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/7e99054900000000000000000000000000000000/evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/7e99054900000000000000000000000000000000/evidence.json",
+   "offset": 0,
+   "contract": "0x386215134fbbf48F74eca59e86DA9919C768d30A",
+   "tx": "0x7e06ae0fc9edee78bee185446c53ec7f9a4630dd8d591711627a933ae31df3be",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 535819,
+   "sha256": "cf60d8d02457321e4f2da86e90e1f4d01aa8fc4fe3800edd3d603dbe68e44a96"
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/7e99054900000000000000000000000000000000/evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/epochs/34/gpt-6.2-astra/audits/0x3667e2acfb664234aa1f0f41062ff0ac35ebba1324ae1f2a468b0b5d1be8fbee/sellers/7e99054900000000000000000000000000000000/evidence.json",
+   "offset": 400000,
+   "contract": "0x7F51501277cD8e4D6e1066A227623E8BD58959EB",
+   "tx": "0x0b96564e8dd15c61716ed1add80443e95c37b7b52e0055c14d9479e6cc7fdd11",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 535819,
+   "sha256": "cf60d8d02457321e4f2da86e90e1f4d01aa8fc4fe3800edd3d603dbe68e44a96"
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/publication.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/publication.json",
+   "offset": 0,
+   "contract": "0x386215134fbbf48F74eca59e86DA9919C768d30A",
+   "tx": "0x1eabd0a4263fcea95cc39feafc476219095bdc8f8236bba68b373a5ca0357a3c",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 2787,
+   "sha256": "6c76c1e4b1d246d1b6bf8e81cf939d6de6fedbd67288b52d8b3909f93c6db6ac"
+  },
+  {
+   "out": "tests/fixtures/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/submissions/0x5f9ccaeb1cbda3983d4ff1888f724b4bf1a182387ff5d3e67f161612ba378f1c/gpt-6.2-astra.evidence.json",
+   "url": "https://gateway.pinata.cloud/ipfs/bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse/submissions/0x5f9ccaeb1cbda3983d4ff1888f724b4bf1a182387ff5d3e67f161612ba378f1c/gpt-6.2-astra.evidence.json",
+   "offset": 0,
+   "contract": "0x7F51501277cD8e4D6e1066A227623E8BD58959EB",
+   "tx": "0x895f035c5e09840e1b4b2d960cc64659b4265eddca1271c3c6e187a7e7babf6e",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 7361,
+   "sha256": "d549cc13a8f60a5be49469766b20287a326e0eb920464c914a7c1569c7fa9145"
+  },
+  {
+   "out": "tests/fixtures/base/receipt-0x353e35e87116cdb716493ff2c1bdf1fc9b51ea499e323edd7816287de954a944.json",
+   "url": "https://mainnet.base.org",
+   "offset": 0,
+   "contract": "0x86Aea1668C105c49e2e471A03A7A90AF3Ee74783",
+   "tx": "0xe8328466adb9a16cc6905eede63ab8724aadad297662b4c59ff351aaca60a272",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 7659,
+   "sha256": "9dc9178117a0936e34ee1c4a00885d19e789f28d5e927ce0a97bafa101a6001f"
+  },
+  {
+   "out": "tests/fixtures/base/receipt-0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111.json",
+   "url": "https://mainnet.base.org",
+   "offset": 0,
+   "contract": "0xD3e03E0fF89c6cD9C69DA3608B0734CFb59eDA13",
+   "tx": "0xfd41d98fd9ce3f416d615b3b8d3440551b478e2f84414b48e91b1a0fe83d49b5",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 5013,
+   "sha256": "7c207bd4cc77054e57bcd88fa6028b9da02a413502d9d418df3a207fd2ce0246"
+  },
+  {
+   "out": "tests/fixtures/base/receipt-0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62.json",
+   "url": "https://mainnet.base.org",
+   "offset": 0,
+   "contract": "0x86Aea1668C105c49e2e471A03A7A90AF3Ee74783",
+   "tx": "0xa2210a6924f7014572453730ea4009c83072bf699e13dc8b14e52f4f7bc18b6d",
+   "status": "ACCEPTED",
+   "http": 200,
+   "size": 5006,
+   "sha256": "d452997e4d75ec4afd12e0053262520d6cb83baad769558c933863b78f42008d"
+  }
+ ]
+}

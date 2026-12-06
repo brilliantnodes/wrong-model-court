@@ -1,0 +1,743 @@
+{
+ "kind": "live",
+ "tag": "l6",
+ "network": "studionet",
+ "code_sha256": "b8fd9d94cc0f22d0a92e81cf4c7eb595dca165e5a7ce841ca58598be3fe475e9",
+ "rows": [
+  {
+   "case": "-",
+   "step": "deploy",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0xefcc2bdf83bca3f4dbb7a9e1a739111e17ad67a98b7f85a4ecb74c6e3089233c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS"
+  },
+  {
+   "case": "gpt",
+   "step": "open_deal",
+   "role": "gpt-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x033293388398748b85ed9d7bf56aed59565b0c624a91a28c4aa0b2cc37b47807",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "5000000000000000000",
+   "result": {
+    "deal": 1,
+    "release_at": 29944405
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "at": "2026-12-06 17:25:54"
+  },
+  {
+   "case": "gem",
+   "step": "open_deal",
+   "role": "gem-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x7d5a7f06e31b1ab70a0a7897ce04b9f6f8b4dc0d3cf76f057af6d518422c79b3",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "5000000000000000000",
+   "result": {
+    "deal": 0,
+    "release_at": 29944405
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "at": "2026-12-06 17:25:54"
+  },
+  {
+   "case": "ds",
+   "step": "open_deal",
+   "role": "ds-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x5e1b5c1ed817f3d26ed9e17f737b8aed03ef55f21916bb58db2672f9a73e579c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "5000000000000000000",
+   "result": {
+    "deal": 2,
+    "release_at": 29944405
+   },
+   "votes": {
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "at": "2026-12-06 17:25:54"
+  },
+  {
+   "case": "gem",
+   "step": "file_case",
+   "role": "gem-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x89bae9b5b724d59688c3740ab65eba59cc8b02d2b0319f775cccf3b3f0387149",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "1000000000000000000",
+   "result": {
+    "case": 0,
+    "deadline": 29953045,
+    "role": "BUYER"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree"
+   },
+   "at": "2026-12-06 17:26:00"
+  },
+  {
+   "case": "gpt",
+   "step": "file_case",
+   "role": "gpt-seller",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x66d43466d113de87ce740c53f56ac48d20ca78b1e743eacebabb48a1b0aa17fb",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "1000000000000000000",
+   "result": {
+    "case": 1,
+    "deadline": 29953045,
+    "role": "SELLER"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+   },
+   "at": "2026-12-06 17:26:01"
+  },
+  {
+   "case": "ds",
+   "step": "file_case",
+   "role": "ds-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x4d2dad914489ea67c6227ba144350009865971f9071ebd44b3c56d207dea911f",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "1000000000000000000",
+   "result": {
+    "case": 2,
+    "deadline": 29953045,
+    "role": "BUYER"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "at": "2026-12-06 17:26:01"
+  },
+  {
+   "case": "gem",
+   "step": "hear",
+   "role": "gem-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0xdd8af133ab958f5fa15dbda5866c28385ee990bcfdd3de9518f61a84c6f53fdb",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "case": 0,
+    "code": "NE_NOT_QUESTIONS",
+    "decision": "NOT_ELIGIBLE",
+    "detail": "the DIFF was not raised by the question test alone (flagged by tokens)"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "at": "2026-12-06 17:26:06",
+   "attempt": 1
+  },
+  {
+   "case": "ds",
+   "step": "hear",
+   "role": "ds-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x10c7b8a2ef2a315f30819918d3fc3b147cac7583856b68aeb265ef14ae1f00a7",
+   "status": "UNDETERMINED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "case": 2,
+    "code": "M_SCHEMA",
+    "decision": "NO_RULING",
+    "detail": ""
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "disagree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "timeout",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "disagree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "disagree"
+   },
+   "at": "2026-12-06 17:34:14",
+   "attempt": 1
+  },
+  {
+   "case": "gpt",
+   "step": "hear",
+   "role": "gpt-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x54c677220bf4212ab1e649a8b365c509bc1806a253f04e8cb0a1a289144ac067",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "case": 1,
+    "code": "UPHELD",
+    "decision": "RULED",
+    "detail": "",
+    "outcome": "UPHELD",
+    "paid": [
+     [
+      "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+      "5000000000000000000"
+     ],
+     [
+      "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+      "1000000000000000000"
+     ]
+    ],
+    "rerun": {
+     "h": 37,
+     "k": 0,
+     "n": 100,
+     "outcome": "UPHELD",
+     "p": "3.025141e-24",
+     "p0": "4.500741e-02",
+     "p_minus": "3.025141e-24",
+     "p_plus": "2.492583e-23",
+     "self_h": 0,
+     "self_n": 100
+    }
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "at": "2026-12-06 17:34:25",
+   "attempt": 1
+  },
+  {
+   "case": "gem",
+   "step": "withdraw",
+   "role": "gem-seller",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x78c29231fe50f208d5c9df3e80394bee19c8775b2a02b84e46f91f2b9f1033c5",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "amount": "1000000000000000000"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "at": "2026-12-06 17:34:28"
+  },
+  {
+   "case": "ds",
+   "step": "hear",
+   "role": "ds-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x7f3a4ee3eb33a2045e4b69f7bdedd8e53543cec2bacda4882ee1079f2aea2dd9",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "case": 2,
+    "code": "OVERTURNED",
+    "decision": "RULED",
+    "detail": "",
+    "outcome": "OVERTURNED",
+    "paid": [
+     [
+      "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+      "5000000000000000000"
+     ],
+     [
+      "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+      "1000000000000000000"
+     ]
+    ],
+    "rerun": {
+     "h": 15,
+     "k": 9,
+     "n": 111,
+     "outcome": "OVERTURNED",
+     "p": "3.073427e-01",
+     "p0": "1.162048e-01",
+     "p_minus": "2.264629e-01",
+     "p_plus": "4.013982e-01",
+     "self_h": 6,
+     "self_n": 121
+    }
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "disagree"
+   },
+   "at": "2026-12-06 17:38:26",
+   "attempt": 2
+  },
+  {
+   "case": "gpt",
+   "step": "withdraw",
+   "role": "gpt-buyer",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x750ec18d3252031cb6294546fbde6104b7e7ea66423a349e93d5793d3a17ad68",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "amount": "6000000000000000000"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "at": "2026-12-06 17:38:33"
+  },
+  {
+   "case": "ds",
+   "step": "withdraw",
+   "role": "ds-seller",
+   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+   "tx": "0x40ea01facba9ce024279fd518c3bc4ce790ebf36039278e1ed9696d32f1fc334",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "amount": "6000000000000000000"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "at": "2026-12-06 17:38:35"
+  }
+ ],
+ "started": "2026-12-06 17:25:36",
+ "accounts": {
+  "deployer": "0xA0F34d86dDF43A534824B418659af93712eCcFA9",
+  "ds-buyer": "0x26143302C2Df32Ecc3C02981B54aA6e121e6F186",
+  "ds-seller": "0x17e0618C29e8af860EC3AD4f418243cb57C7425e",
+  "gem-buyer": "0x4E399F4ABFA399D9572Fa1A57b801C11632c298D",
+  "gem-seller": "0xC46680017a993C13f7478067ac3c7cb223D72b9e",
+  "gpt-buyer": "0xd62595A90b16F0542eFC3A2887f5eD66f5e04FEF",
+  "gpt-seller": "0x6D380d90c7F64fD7a9ccc028c2B96711aD96358c"
+ },
+ "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
+ "deploy_tx": "0xefcc2bdf83bca3f4dbb7a9e1a739111e17ad67a98b7f85a4ecb74c6e3089233c",
+ "cases": {
+  "gem": {
+   "deal": 0,
+   "case": 0,
+   "final": {
+    "bond": "1000000000000000000",
+    "bond_to": "0xc46680017a993c13f7478067ac3c7cb223d72b9e",
+    "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+    "closed_at": 29942966,
+    "deadline": 29953045,
+    "deal": 0,
+    "epoch": 34,
+    "filed_at": 29942965,
+    "filer": "0x4e399f4abfa399d9572fa1a57b801c11632c298d",
+    "hearings": [
+     {
+      "at": 29942966,
+      "code": "NE_NOT_QUESTIONS",
+      "decision": "NOT_ELIGIBLE",
+      "detail": "the DIFF was not raised by the question test alone (flagged by tokens)"
+     }
+    ],
+    "id": 0,
+    "mirror": "https://raw.githubusercontent.com/brilliantnodes/wrong-model-court/main/mirror/",
+    "model": "gemini-4-neon",
+    "outcome": "NE_NOT_QUESTIONS",
+    "peer": "472f691400000000000000000000000000000000",
+    "role": "BUYER",
+    "ruling": {
+     "anchor": {
+      "auditor": "0x3196afc8547a80a576592451c1de685ffc7f5e1d",
+      "block": 66227240,
+      "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+      "epoch": 34,
+      "evidence_hash": "011a2e0d8c72f8558ddb5bfab1a67d6c8318c890d9fa7f4b08ca4550dfa6bde2",
+      "model_hash": "5702a2a854df65bb4cf11d17f08124bf0950ba048fb1652c0b1a7483441cdf82",
+      "seller_sha256": "02ea87e33c07fb8b57424161bbc1ff026a2682a1614abc1d65a6b7c1b383421d",
+      "summary_path": "submissions/0xc71502a754eac40311ae5fa53e5fb85132931466779337e74e357c63f3951769/gemini-4-neon.evidence.json",
+      "tx": "0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111"
+     }
+    },
+    "state": "DISMISSED",
+    "tx": "0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111"
+   },
+   "deal_after": {
+    "amount": "5000000000000000000",
+    "bond": "1000000000000000000",
+    "buyer": "0x4e399f4abfa399d9572fa1a57b801c11632c298d",
+    "cases": [
+     0
+    ],
+    "epoch": 34,
+    "id": 0,
+    "model": "gemini-4-neon",
+    "opened_at": 29942965,
+    "paid": [],
+    "peer": "472f691400000000000000000000000000000000",
+    "release_at": 29944405,
+    "seller": "0xc46680017a993c13f7478067ac3c7cb223d72b9e",
+    "settled_at": 0,
+    "state": "OPEN"
+   }
+  },
+  "gpt": {
+   "deal": 1,
+   "case": 1,
+   "final": {
+    "bond": "1000000000000000000",
+    "bond_to": "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+    "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
+    "closed_at": 29942966,
+    "deadline": 29953045,
+    "deal": 1,
+    "epoch": 34,
+    "filed_at": 29942965,
+    "filer": "0x6d380d90c7f64fd7a9ccc028c2b96711ad96358c",
+    "hearings": [
+     {
+      "at": 29942966,
+      "code": "UPHELD",
+      "decision": "RULED",
+      "detail": ""
+     }
+    ],
+    "id": 1,
+    "mirror": "https://raw.githubusercontent.com/brilliantnodes/wrong-model-court/main/mirror/",
+    "model": "gpt-6.2-astra",
+    "outcome": "UPHELD",
+    "peer": "4ae1f7ab00000000000000000000000000000000",
+    "role": "SELLER",
+    "ruling": {
+     "anchor": {
+      "auditor": "0x3196afc8547a80a576592451c1de685ffc7f5e1d",
+      "block": 66011721,
+      "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
+      "epoch": 34,
+      "evidence_hash": "d549cc13a8f60a5be49469766b20287a326e0eb920464c914a7c1569c7fa9145",
+      "model_hash": "ceb60e03b2e256df312376a47ca00e96430486bc1485264a073158c2499f6369",
+      "seller_sha256": "9fefd67c20f94e4534c5aa796cc37305d755d8f11145c613db8a14b71e8ee257",
+      "summary_path": "submissions/0x5f9ccaeb1cbda3983d4ff1888f724b4bf1a182387ff5d3e67f161612ba378f1c/gpt-6.2-astra.evidence.json",
+      "tx": "0x353e35e87116cdb716493ff2c1bdf1fc9b51ea499e323edd7816287de954a944"
+     },
+     "by": "leader's strikes; validators agreed on the outcome",
+     "by_code": true,
+     "facts": {
+      "alpha": "0.05",
+      "conf": "0.99",
+      "coverage": "100/100",
+      "disputed": [
+       1,
+       2,
+       4,
+       6,
+       10,
+       12,
+       16,
+       17,
+       19,
+       23,
+       25,
+       27,
+       28,
+       30,
+       32,
+       36,
+       38,
+       41,
+       44,
+       46,
+       53,
+       58,
+       60,
+       61,
+       65,
+       68,
+       71,
+       72,
+       73,
+       77,
+       79,
+       80,
+       81,
+       82,
+       86,
+       96,
+       97
+      ],
+      "epoch": 34,
+      "h": 37,
+      "model": "gpt-6.2-astra",
+      "n": 100,
+      "p": "3.025141e-24",
+      "p0": "4.500741e-02",
+      "peer": "4ae1f7ab00000000000000000000000000000000",
+      "self_h": 0,
+      "self_n": 100
+     },
+     "reasons": [],
+     "rerun": {
+      "h": 37,
+      "k": 0,
+      "n": 100,
+      "outcome": "UPHELD",
+      "p": "3.025141e-24",
+      "p0": "4.500741e-02",
+      "p_minus": "3.025141e-24",
+      "p_plus": "2.492583e-23",
+      "self_h": 0,
+      "self_n": 100
+     },
+     "struck": [],
+     "struck_ids": []
+    },
+    "state": "CLOSED",
+    "tx": "0x353e35e87116cdb716493ff2c1bdf1fc9b51ea499e323edd7816287de954a944"
+   },
+   "deal_after": {
+    "amount": "5000000000000000000",
+    "bond": "1000000000000000000",
+    "buyer": "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+    "cases": [
+     1
+    ],
+    "epoch": 34,
+    "id": 1,
+    "model": "gpt-6.2-astra",
+    "opened_at": 29942965,
+    "paid": [
+     [
+      "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+      "5000000000000000000"
+     ],
+     [
+      "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+      "1000000000000000000"
+     ]
+    ],
+    "peer": "4ae1f7ab00000000000000000000000000000000",
+    "release_at": 29944405,
+    "seller": "0x6d380d90c7f64fd7a9ccc028c2b96711ad96358c",
+    "settled_at": 29942966,
+    "state": "REFUNDED"
+   }
+  },
+  "ds": {
+   "deal": 2,
+   "case": 2,
+   "final": {
+    "bond": "1000000000000000000",
+    "bond_to": "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+    "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+    "closed_at": 29942974,
+    "deadline": 29953045,
+    "deal": 2,
+    "epoch": 34,
+    "filed_at": 29942965,
+    "filer": "0x26143302c2df32ecc3c02981b54aa6e121e6f186",
+    "hearings": [
+     {
+      "at": 29942974,
+      "code": "OVERTURNED",
+      "decision": "RULED",
+      "detail": ""
+     }
+    ],
+    "id": 2,
+    "mirror": "https://raw.githubusercontent.com/brilliantnodes/wrong-model-court/main/mirror/",
+    "model": "deepseek-v4-pro",
+    "outcome": "OVERTURNED",
+    "peer": "472f691400000000000000000000000000000000",
+    "role": "BUYER",
+    "ruling": {
+     "anchor": {
+      "auditor": "0x9c5eca8b18da59175de10a1a30de5cfd11707f15",
+      "block": 65796806,
+      "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+      "epoch": 34,
+      "evidence_hash": "e04842cd6c5bec32a711e8a2ba1060139b035468d96b182dbfbfff9d6199b056",
+      "model_hash": "e2d8cc253b1637cb88e735e21e853332e155a07e7eb2e79fd444670708d03748",
+      "seller_sha256": "16ad6a4ad91a1254da53af95f4cfc1c95817c07802820dc48f3a41768c9404d3",
+      "summary_path": "submissions/0xc842d97e9e0060f617849924d5d2054f75092937bdc194ec9ae3dd9ad4102f5c/deepseek-v4-pro.evidence.json",
+      "tx": "0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62"
+     },
+     "by": "leader's strikes; validators agreed on the outcome",
+     "by_code": false,
+     "facts": {
+      "alpha": "0.05",
+      "conf": "0.99",
+      "coverage": "120/130",
+      "disputed": [
+       0,
+       2,
+       11,
+       13,
+       21,
+       24,
+       28,
+       33,
+       43,
+       53,
+       65,
+       67,
+       74,
+       88,
+       97,
+       99,
+       108,
+       110,
+       112,
+       116,
+       118,
+       121,
+       123,
+       127
+      ],
+      "epoch": 34,
+      "h": 24,
+      "model": "deepseek-v4-pro",
+      "n": 120,
+      "p": "1.874930e-02",
+      "p0": "1.290719e-01",
+      "peer": "472f691400000000000000000000000000000000",
+      "self_h": 8,
+      "self_n": 130
+     },
+     "reasons": [
+      "REFERENCE_WRONG",
+      "BOTH_DEFENSIBLE",
+      "REFERENCE_WRONG",
+      "REFERENCE_WRONG",
+      "REFERENCE_WRONG",
+      "REFERENCE_WRONG",
+      "UNIT_OR_FORMAT",
+      "REFERENCE_WRONG",
+      "BOTH_DEFENSIBLE"
+     ],
+     "rerun": {
+      "h": 15,
+      "k": 9,
+      "n": 111,
+      "outcome": "OVERTURNED",
+      "p": "3.073427e-01",
+      "p0": "1.162048e-01",
+      "p_minus": "2.264629e-01",
+      "p_plus": "4.013982e-01",
+      "self_h": 6,
+      "self_n": 121
+     },
+     "struck": [
+      0,
+      3,
+      5,
+      6,
+      9,
+      10,
+      15,
+      19,
+      22
+     ],
+     "struck_ids": [
+      "llm:chinese-internet:85958f18aa06",
+      "llm:astronomy:1c2d28dbb79b",
+      "llm:chinese-internet:f889f672921d",
+      "llm:chemistry-mp:8a9b2c51a328",
+      "llm:physics:2ccc1154724e",
+      "llm:physics:6aade648d1b4",
+      "llm:physics:8abb7704f451",
+      "llm:chinese-internet:976186b9db5a",
+      "llm:astronomy:e37a661e06d4"
+     ]
+    },
+    "state": "CLOSED",
+    "tx": "0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62"
+   },
+   "deal_after": {
+    "amount": "5000000000000000000",
+    "bond": "1000000000000000000",
+    "buyer": "0x26143302c2df32ecc3c02981b54aa6e121e6f186",
+    "cases": [
+     2
+    ],
+    "epoch": 34,
+    "id": 2,
+    "model": "deepseek-v4-pro",
+    "opened_at": 29942965,
+    "paid": [
+     [
+      "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+      "5000000000000000000"
+     ],
+     [
+      "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+      "1000000000000000000"
+     ]
+    ],
+    "peer": "472f691400000000000000000000000000000000",
+    "release_at": 29944405,
+    "seller": "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+    "settled_at": 29942974,
+    "state": "PAID"
+   }
+  }
+ },
+ "totals": {
+  "cases": 3,
+  "credited": "0",
+  "deals": 3,
+  "held": "5000000000000000000",
+  "withdrawn": "13000000000000000000"
+ },
+ "finished": "2026-12-06 17:38:35"
+}

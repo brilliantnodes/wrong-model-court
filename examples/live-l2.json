@@ -1,0 +1,224 @@
+{
+ "kind": "live",
+ "tag": "l2",
+ "network": "studionet",
+ "code_sha256": "2eb046bcdc31c7c745bba1d1b0ea0be6b0ba9765db7fcfe7d83b998bb5f6c784",
+ "rows": [
+  {
+   "case": "-",
+   "step": "deploy",
+   "contract": "0x64E78c8C06b225Fbd3CAfd4602f5c67768247F15",
+   "tx": "0xcd13aa8bda1f2a32a73c26da895c6f6d8857d56703a73cce4e853480166614f8",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS"
+  },
+  {
+   "case": "ds",
+   "step": "open_deal",
+   "role": "ds-buyer",
+   "contract": "0x64E78c8C06b225Fbd3CAfd4602f5c67768247F15",
+   "tx": "0x536ad1036ff9a81c305bc2c5c8c02d4640684cbe36e9a6ac233a90b91203b44d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "5000000000000000000",
+   "result": {
+    "deal": 0,
+    "release_at": 29944386
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "at": "2026-12-06 17:06:30"
+  },
+  {
+   "case": "ds",
+   "step": "file_case",
+   "role": "ds-buyer",
+   "contract": "0x64E78c8C06b225Fbd3CAfd4602f5c67768247F15",
+   "tx": null,
+   "status": "SEND_FAILED",
+   "execution": null,
+   "value": "1000000000000000000",
+   "result": "Transaction failed: eth_sendRawTransaction returned invalid JSON: Expecting value: line 1 column 1 (char 0). Response content: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if",
+   "votes": {},
+   "at": "2026-12-06 17:06:32"
+  },
+  {
+   "case": "gem",
+   "step": "open_deal",
+   "role": "gem-buyer",
+   "contract": "0x64E78c8C06b225Fbd3CAfd4602f5c67768247F15",
+   "tx": "0xb84ab9677301ad69cebf32282a8311a0e11b7ea72c4e1d36d6f1c2fde0e2143e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "5000000000000000000",
+   "result": {
+    "deal": 1,
+    "release_at": 29944386
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "at": "2026-12-06 17:06:35"
+  },
+  {
+   "case": "gem",
+   "step": "file_case",
+   "role": "gem-buyer",
+   "contract": "0x64E78c8C06b225Fbd3CAfd4602f5c67768247F15",
+   "tx": "0x631c16cc1a92be7347b29864f0a2db6dfd32e386a7e42a9a40b1ab4df0e1e760",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "1000000000000000000",
+   "result": {
+    "case": 0,
+    "deadline": 29953026,
+    "role": "BUYER"
+   },
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "at": "2026-12-06 17:06:45"
+  },
+  {
+   "case": "gem",
+   "step": "hear",
+   "role": "gem-buyer",
+   "contract": "0x64E78c8C06b225Fbd3CAfd4602f5c67768247F15",
+   "tx": "0x226ea986c6de52c06e8765e3a067b3005864f9945badc0825385b0aac0a75dc1",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "case": 0,
+    "code": "NE_NOT_QUESTIONS",
+    "decision": "NOT_ELIGIBLE",
+    "detail": "the DIFF was not raised by the question test alone (flagged by tokens)"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree"
+   },
+   "at": "2026-12-06 17:07:39",
+   "attempt": 1
+  },
+  {
+   "case": "gem",
+   "step": "withdraw",
+   "role": "gem-seller",
+   "contract": "0x64E78c8C06b225Fbd3CAfd4602f5c67768247F15",
+   "tx": "0xa845cd7b6ca85823d95def44583180211fc1152728e507f4f4e198732ea97bf0",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "amount": "1000000000000000000"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "at": "2026-12-06 17:07:48"
+  }
+ ],
+ "started": "2026-12-06 17:06:13",
+ "accounts": {
+  "deployer": "0xe36B46A9Df658D4Bc835165E3720d59Cc7e372F6",
+  "ds-buyer": "0xD3D383324660f779EcA28655fa53A55Bf2b50578",
+  "ds-seller": "0x889Ca79c70Aa19799809003d8C66D9DA828c44A0",
+  "gem-buyer": "0x2Be4f4EeD67e818a1Dac5E1623e786e62D36A6ef",
+  "gem-seller": "0xc1fBb0Feb6b93C82F1AdDfB2E87DA82140e67444"
+ },
+ "contract": "0x64E78c8C06b225Fbd3CAfd4602f5c67768247F15",
+ "deploy_tx": "0xcd13aa8bda1f2a32a73c26da895c6f6d8857d56703a73cce4e853480166614f8",
+ "cases": {
+  "gem": {
+   "deal": 1,
+   "case": 0,
+   "final": {
+    "bond": "1000000000000000000",
+    "bond_to": "0xc1fbb0feb6b93c82f1addfb2e87da82140e67444",
+    "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+    "closed_at": 29942946,
+    "deadline": 29953026,
+    "deal": 1,
+    "epoch": 34,
+    "filed_at": 29942946,
+    "filer": "0x2be4f4eed67e818a1dac5e1623e786e62d36a6ef",
+    "hearings": [
+     {
+      "at": 29942946,
+      "code": "NE_NOT_QUESTIONS",
+      "decision": "NOT_ELIGIBLE",
+      "detail": "the DIFF was not raised by the question test alone (flagged by tokens)"
+     }
+    ],
+    "id": 0,
+    "mirror": "",
+    "model": "gemini-4-neon",
+    "outcome": "NE_NOT_QUESTIONS",
+    "peer": "472f691400000000000000000000000000000000",
+    "role": "BUYER",
+    "ruling": {
+     "anchor": {
+      "auditor": "0x3196afc8547a80a576592451c1de685ffc7f5e1d",
+      "block": 66227240,
+      "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
+      "epoch": 34,
+      "evidence_hash": "011a2e0d8c72f8558ddb5bfab1a67d6c8318c890d9fa7f4b08ca4550dfa6bde2",
+      "model_hash": "5702a2a854df65bb4cf11d17f08124bf0950ba048fb1652c0b1a7483441cdf82",
+      "seller_sha256": "02ea87e33c07fb8b57424161bbc1ff026a2682a1614abc1d65a6b7c1b383421d",
+      "summary_path": "submissions/0xc71502a754eac40311ae5fa53e5fb85132931466779337e74e357c63f3951769/gemini-4-neon.evidence.json",
+      "tx": "0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111"
+     }
+    },
+    "state": "DISMISSED",
+    "tx": "0x94663ff58c7de2b9e8d1ce8243ae444bc69582678be56f734bba3ccd3da8c111"
+   },
+   "deal_after": {
+    "amount": "5000000000000000000",
+    "bond": "1000000000000000000",
+    "buyer": "0x2be4f4eed67e818a1dac5e1623e786e62d36a6ef",
+    "cases": [
+     0
+    ],
+    "epoch": 34,
+    "id": 1,
+    "model": "gemini-4-neon",
+    "opened_at": 29942946,
+    "paid": [],
+    "peer": "472f691400000000000000000000000000000000",
+    "release_at": 29944386,
+    "seller": "0xc1fbb0feb6b93c82f1addfb2e87da82140e67444",
+    "settled_at": 0,
+    "state": "OPEN"
+   }
+  }
+ },
+ "totals": {
+  "cases": 1,
+  "credited": "0",
+  "deals": 2,
+  "held": "10000000000000000000",
+  "withdrawn": "1000000000000000000"
+ },
+ "finished": "2026-12-06 17:07:49"
+}

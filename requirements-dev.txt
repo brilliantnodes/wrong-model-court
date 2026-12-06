@@ -1,0 +1,4 @@
+genlayer-test==0.29.2
+genlayer-py==0.16.3
+pytest==9.2.0
+# the Studio tools (tools/live.py, probe.py, mirror.py, jury_probe.py, court.py studio commands) use genlayer-py 0.19.2 in a separate venv (requirements-live.txt)

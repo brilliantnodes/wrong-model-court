@@ -1,0 +1,311 @@
+{
+ "kind": "live",
+ "tag": "l9",
+ "network": "studionet",
+ "code_sha256": "100f18247437e4dbd4f9165c4ed51fa0ee41da24d9a87217f0bb4f7b735805fa",
+ "rows": [
+  {
+   "case": "-",
+   "step": "deploy",
+   "contract": "0xcC68C2F446d4A0B32F120b15b7A50698AD46F151",
+   "tx": "0x241ebd510f3d4e9dfd4a51a3e7d9fca08882a4f90b83e65a6773ea6b27f6af9e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS"
+  },
+  {
+   "case": "ds",
+   "step": "open_deal",
+   "role": "ds-buyer",
+   "contract": "0xcC68C2F446d4A0B32F120b15b7A50698AD46F151",
+   "tx": "0x59bdf5ec1e3791a1fb1aae4ccefa1119c6ba50cbbbb3796dd2ecf22ccc41ce7d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "5000000000000000000",
+   "result": {
+    "deal": 0,
+    "release_at": 29944437
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "at": "2026-12-06 17:57:32"
+  },
+  {
+   "case": "ds",
+   "step": "file_case",
+   "role": "ds-buyer",
+   "contract": "0xcC68C2F446d4A0B32F120b15b7A50698AD46F151",
+   "tx": "0xb80de1aa399879f0390e187ea89d463c0bbbfcd144e30de12773df7817d458e9",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "1000000000000000000",
+   "result": {
+    "case": 0,
+    "deadline": 29943057,
+    "role": "BUYER"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+   },
+   "at": "2026-12-06 17:57:39"
+  },
+  {
+   "case": "ds",
+   "step": "hear",
+   "role": "ds-buyer",
+   "contract": "0xcC68C2F446d4A0B32F120b15b7A50698AD46F151",
+   "tx": "0xc04c01555708f4862fed39e6323ba0c4b5626dca6ee991482301fb4594558a17",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "case": 0,
+    "code": "INCONCLUSIVE",
+    "decision": "RULED",
+    "detail": "",
+    "outcome": "INCONCLUSIVE",
+    "paid": [
+     [
+      "0xbd1808aacdee712ad0f5c602c4197c6b47b19df9",
+      "2500000000000000000"
+     ],
+     [
+      "0xc7925f49c09b15b0e3cbf96cc672a278a644dcb5",
+      "2500000000000000000"
+     ],
+     [
+      "0xc7925f49c09b15b0e3cbf96cc672a278a644dcb5",
+      "1000000000000000000"
+     ]
+    ],
+    "rerun": {
+     "h": 23,
+     "k": 1,
+     "n": 119,
+     "outcome": "INCONCLUSIVE",
+     "p": "3.271277e-02",
+     "p0": "1.300353e-01",
+     "p_minus": "2.034145e-02",
+     "p_plus": "5.110080e-02",
+     "self_h": 8,
+     "self_n": 129
+    }
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "at": "2026-12-06 17:58:03",
+   "attempt": 1
+  },
+  {
+   "case": "ds",
+   "step": "withdraw",
+   "role": "ds-buyer",
+   "contract": "0xcC68C2F446d4A0B32F120b15b7A50698AD46F151",
+   "tx": "0x13919285742abd930d39c0e82f71eb13d60c6c96c4ad93b5aeb79e04c41a5f3d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "amount": "3500000000000000000"
+   },
+   "votes": {
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "at": "2026-12-06 17:58:17"
+  },
+  {
+   "case": "ds",
+   "step": "withdraw",
+   "role": "ds-seller",
+   "contract": "0xcC68C2F446d4A0B32F120b15b7A50698AD46F151",
+   "tx": "0xe191d387a5ec17b023299226d984d48c867834b86eb0f06af6913169c1b8458e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "value": "0",
+   "result": {
+    "amount": "2500000000000000000"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "at": "2026-12-06 17:58:24"
+  }
+ ],
+ "started": "2026-12-06 17:57:17",
+ "accounts": {
+  "deployer": "0xd41B7C3C1C7E8F4327A6F0942a8714243cccdE4C",
+  "ds-buyer": "0xC7925f49C09B15b0e3CBF96CC672A278a644dCb5",
+  "ds-seller": "0xbD1808AACdee712ad0F5C602c4197c6B47B19df9"
+ },
+ "contract": "0xcC68C2F446d4A0B32F120b15b7A50698AD46F151",
+ "deploy_tx": "0x241ebd510f3d4e9dfd4a51a3e7d9fca08882a4f90b83e65a6773ea6b27f6af9e",
+ "cases": {
+  "ds": {
+   "deal": 0,
+   "case": 0,
+   "final": {
+    "bond": "1000000000000000000",
+    "bond_to": "0xc7925f49c09b15b0e3cbf96cc672a278a644dcb5",
+    "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+    "closed_at": 29942997,
+    "deadline": 29943057,
+    "deal": 0,
+    "epoch": 34,
+    "filed_at": 29942997,
+    "filer": "0xc7925f49c09b15b0e3cbf96cc672a278a644dcb5",
+    "hearings": [
+     {
+      "at": 29942997,
+      "code": "INCONCLUSIVE",
+      "decision": "RULED",
+      "detail": ""
+     }
+    ],
+    "id": 0,
+    "mirror": "",
+    "model": "deepseek-v4-pro",
+    "outcome": "INCONCLUSIVE",
+    "peer": "472f691400000000000000000000000000000000",
+    "role": "BUYER",
+    "ruling": {
+     "anchor": {
+      "auditor": "0x9c5eca8b18da59175de10a1a30de5cfd11707f15",
+      "block": 65796806,
+      "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
+      "epoch": 34,
+      "evidence_hash": "e04842cd6c5bec32a711e8a2ba1060139b035468d96b182dbfbfff9d6199b056",
+      "model_hash": "e2d8cc253b1637cb88e735e21e853332e155a07e7eb2e79fd444670708d03748",
+      "seller_sha256": "16ad6a4ad91a1254da53af95f4cfc1c95817c07802820dc48f3a41768c9404d3",
+      "summary_path": "submissions/0xc842d97e9e0060f617849924d5d2054f75092937bdc194ec9ae3dd9ad4102f5c/deepseek-v4-pro.evidence.json",
+      "tx": "0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62"
+     },
+     "by": "leader's strikes; validators agreed on the outcome",
+     "by_code": false,
+     "facts": {
+      "alpha": "0.05",
+      "conf": "0.99",
+      "coverage": "120/130",
+      "disputed": [
+       0,
+       2,
+       11,
+       13,
+       21,
+       24,
+       28,
+       33,
+       43,
+       53,
+       65,
+       67,
+       74,
+       88,
+       97,
+       99,
+       108,
+       110,
+       112,
+       116,
+       118,
+       121,
+       123,
+       127
+      ],
+      "epoch": 34,
+      "h": 24,
+      "model": "deepseek-v4-pro",
+      "n": 120,
+      "p": "1.874930e-02",
+      "p0": "1.290719e-01",
+      "peer": "472f691400000000000000000000000000000000",
+      "self_h": 8,
+      "self_n": 130
+     },
+     "reasons": [
+      "UNIT_OR_FORMAT"
+     ],
+     "rerun": {
+      "h": 23,
+      "k": 1,
+      "n": 119,
+      "outcome": "INCONCLUSIVE",
+      "p": "3.271277e-02",
+      "p0": "1.300353e-01",
+      "p_minus": "2.034145e-02",
+      "p_plus": "5.110080e-02",
+      "self_h": 8,
+      "self_n": 129
+     },
+     "struck": [
+      15
+     ],
+     "struck_ids": [
+      "llm:physics:8abb7704f451"
+     ]
+    },
+    "state": "CLOSED",
+    "tx": "0xe2702e00638940ba39f586b0400436732a7b8358b27c80a343f5dca1e1c59c62"
+   },
+   "deal_after": {
+    "amount": "5000000000000000000",
+    "bond": "1000000000000000000",
+    "buyer": "0xc7925f49c09b15b0e3cbf96cc672a278a644dcb5",
+    "cases": [
+     0
+    ],
+    "epoch": 34,
+    "id": 0,
+    "model": "deepseek-v4-pro",
+    "opened_at": 29942997,
+    "paid": [
+     [
+      "0xbd1808aacdee712ad0f5c602c4197c6b47b19df9",
+      "2500000000000000000"
+     ],
+     [
+      "0xc7925f49c09b15b0e3cbf96cc672a278a644dcb5",
+      "2500000000000000000"
+     ],
+     [
+      "0xc7925f49c09b15b0e3cbf96cc672a278a644dcb5",
+      "1000000000000000000"
+     ]
+    ],
+    "peer": "472f691400000000000000000000000000000000",
+    "release_at": 29944437,
+    "seller": "0xbd1808aacdee712ad0f5c602c4197c6b47b19df9",
+    "settled_at": 29942997,
+    "state": "SPLIT"
+   }
+  }
+ },
+ "totals": {
+  "cases": 1,
+  "credited": "0",
+  "deals": 1,
+  "held": "0",
+  "withdrawn": "6000000000000000000"
+ },
+ "finished": "2026-12-06 17:58:24"
+}

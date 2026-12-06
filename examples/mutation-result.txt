@@ -1,0 +1,37 @@
+caught  alpha comparison
+caught  margin dropped
+caught  baseline kept on strike
+caught  unreadable calibration counted
+caught  unreadable calibration removed again on strike
+caught  shortcut order reversed
+caught  reproduce check off
+caught  token DIFFs eligible
+caught  any epoch accepted
+caught  no hash check
+caught  no CID check
+caught  summary model hash unchecked
+caught  one RPC is enough
+caught  missing receipt not refused
+caught  injection filter off
+caught  strike cap off
+caught  band ignored
+caught  outcome not compared
+caught  split accepted from anyone
+caught  split without endorsement
+caught  leader numbers not checked
+caught  shortcut may go to a model
+caught  verification not strict
+caught  unverified case splits
+caught  minimum bond off
+caught  buyer window not reopened
+caught  hear without verification
+caught  hear after window
+caught  extensions unbounded
+caught  model failure extends
+caught  release during a dispute
+caught  refund during a dispute
+caught  bond to winner swapped
+caught  split rounding
+caught  buyer may file late
+caught  withdraw not zeroed
+36 of 36 mutants caught
