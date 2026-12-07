@@ -52,7 +52,7 @@ tr.q{cursor:pointer}
 tr.q:hover{background:var(--ink2)}
 tr.q.on{background:rgba(245,184,61,.09)}
 tr.q.on td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
-td.qt{max-width:430px;overflow-wrap:anywhere}
+td.qt{max-width:430px;min-width:200px;overflow-wrap:break-word}
 .toggle{font:700 .7rem "JetBrains Mono";padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
 tr.q.on .toggle{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .verdict{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:18px 0;position:sticky;top:8px;z-index:2}
@@ -69,7 +69,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
 .readbox input{width:6em;font:600 1rem "JetBrains Mono",monospace;background:var(--ink3);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
 .disclaimer{border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:10px 14px;display:inline-block;font-size:.88rem;margin-top:22px}
-@media (max-width:800px){.cols,.outcomes{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}.dots{grid-template-columns:repeat(20,1fr)}td.qt{max-width:none}}
+@media (max-width:800px){.cols,.outcomes{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}.dots{grid-template-columns:repeat(20,1fr)}td.qt{max-width:none;min-width:190px}#qtable th:nth-child(5),#qtable td:nth-child(5){display:none}#qtable td,#qtable th{padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -90,6 +90,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
     </div>
     <p class="note" style="margin-top:22px" id="asof"></p>
     <div class="disclaimer">Independent demo, not affiliated with or endorsed by AntSeed, Internet Court or GenLayer. Test tokens only, never real money.</div>
+    <p class="note" style="margin-top:14px">This page: <a href="https://brilliantnodes.github.io/wrong-model-court/">brilliantnodes.github.io/wrong-model-court</a> · source and full records: <a href="https://github.com/brilliantnodes/wrong-model-court">github.com/brilliantnodes/wrong-model-court</a></p>
   </div>
 </header>
 
@@ -97,7 +98,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
   <div class="wrap">
     <h2>How a case runs</h2>
     <div class="steps">
-      <div class="step"><h3>Check the records</h3><p class="note">The auditor's record on the public blockchain names a fingerprint for its files. Every file must match it, at least two blockchain gateways must agree, and the record must show AntSeed really recorded the verdict (two auditors agreed). Records that don't exist: case thrown out, filer loses the deposit. Gateways down the whole time: case set aside, nobody loses anything.</p></div>
+      <div class="step"><h3>Check the records</h3><p class="note">The auditor's record on the public blockchain names a fingerprint for its files. Every file must match it, at least two blockchain gateways must agree, and the record must show AntSeed really recorded the verdict (two auditors agreed). Records that don't exist, or a blockchain record that is not an AntSeed audit: case thrown out, filer loses the deposit. Gateways down the whole time: case set aside with the deposit returned, once per side per deal; after that, an unchecked case is thrown out.</p></div>
       <div class="step"><h3>Can it be appealed?</h3><p class="note">Only "wrong model" verdicts from the trivia questions, and only if the court gets the auditor's own numbers exactly. A verdict no ruling could change is upheld right there.</p></div>
       <div class="step"><h3>Rule each question</h3><p class="note">Each validator's own AI says fair or unfair for every mismatch. It is never asked which AI the seller runs.</p></div>
       <div class="step"><h3>Rerun and pay</h3><p class="note">Code reruns the auditor's test without the unfair questions. Paying one side everything needs several validators to agree; otherwise the money splits.</p></div>
@@ -163,7 +164,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
       <div class="card"><span class="tag t-gold">Too close to call</span><p>A single question decides it, or the jury is not decisive. <b>The payment is split.</b></p></div>
     </div>
     <p style="margin-top:22px;font-size:1.15rem"><b>When the AI jury can't agree, nobody wins outright: the money splits.</b></p>
-    <p class="note">Paying everything to one side needs several validators to reach that answer on their own reading. A split needs more than one juror too: the others must reach the split themselves. So one lead juror can't force a split, either by striking more questions or by striking fewer. A hearing where no agreement forms within an hour ends in the split. A case whose records never check out is thrown out instead, never split, and one stopped only by gateway outages is set aside with the deposit returned. Each side can file at most three cases per deal, so a seller's cases can never use up the buyer's. Audits that flagged a seller for other reasons (how it counts words, whether it repeats text back) have no answers to re-check: the case is dismissed.</p>
+    <p class="note">Paying everything to one side needs several validators to reach that answer on their own reading. A split needs more than one juror too: the others must reach the split themselves. So one lead juror can't force a split, either by striking more questions or by striking fewer. Once the records are checked, a hearing window with no ruling ends in the split, whatever the reason (the jury disagreed, or the AI models or gateways were down for the whole window). A case whose records never check out is thrown out instead, never split. One stopped only by gateway outages before its records could be checked is set aside with the deposit returned, once per side per deal, and the next hour is the buyer's alone. Each side can file at most three cases per deal, so a seller's cases can never use up the buyer's. Audits that flagged a seller for other reasons (how it counts words, whether it repeats text back) have no answers to re-check: the case is dismissed.</p>
   </div>
 </section>
 
@@ -190,7 +191,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
     <p><b>Independent demo, not affiliated with or endorsed by AntSeed, Internet Court or GenLayer.</b></p>
     <p id="fine"></p>
     <p>Related work: Passport (model-family probing on GenLayer; its own disclaimer is why this court never identifies models) and AI-Inference-Escrow-By-Gatewayz (inference escrow released by GenLayer verdicts on output quality). Internet Court (internetcourt.org) describes the pattern of agreed terms, escrow and a GenLayer judge; AntSeed is one of its founding partners. AntSeed's statistical rule was reimplemented from its documentation; no AntSeed code is used.</p>
-    <p>Independent demo by Brilliant Nodes, not affiliated with or endorsed by AntSeed, Internet Court or GenLayer. Sellers are shown by shortened ids; nothing here says any seller cheated or was cheated. Fonts: Space Grotesk, Inter, JetBrains Mono (SIL OFL), served locally.</p>
+    <p>Independent demo by Brilliant Nodes, not affiliated with or endorsed by AntSeed, Internet Court or GenLayer. Sellers are called Seller A and Seller B here (their short ids are in the fine print); nothing here says any seller cheated or was cheated. Fonts: Space Grotesk, Inter, JetBrains Mono (SIL OFL), served locally.</p>
   </div>
 </footer>
 
@@ -232,11 +233,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
   }
 
   // ---- the case
-  var A = W.antscan;
+  var A = W.antscan, LABEL = function (c) { return c.label || "a seller"; };
   $("asof").textContent = "As of " + A.as_of + ", antscan.co shows " + A.audits + " audits recorded on Base and " + A.diff_services + " services whose latest result is \"wrong model\".";
-  $("case-title").textContent = "Seller " + C.seller + "… sold as " + C.model + ": marked \"wrong model\"";
-  $("case-intro").innerHTML = "AntSeed audit published at Base block <span class=mono>" + C.block.toLocaleString("en-US") + "</span> (epoch " + C.epoch +
-    "). The auditor asked " + C.match_vector.length + " questions. " + F.n + " answers could be read, and <b>" + F.h + "</b> were marked wrong. " +
+  $("case-title").textContent = LABEL(C) + ", sold as " + C.model + ": marked \"wrong model\"";
+  $("case-intro").innerHTML = "An AntSeed audit recorded on a public blockchain (details in the fine print). The auditor asked " + C.match_vector.length + " questions. " + F.n + " answers could be read, and <b>" + F.h + "</b> were marked wrong. " +
     "Judged against how often the real model disagrees with itself, that is unlikely enough to call it a different model: chance " +
     "<b class=mono>" + (C.auditor_stats.p * 100).toFixed(2) + "%</b>, under the <span class=mono>" + (ALPHA * 100) + "%</span> limit. A borderline case.";
   var dots = $("dots");
@@ -297,19 +297,23 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
     render();
   });
   if (!dsFinal) $("b-live").style.display = "none";
-  var names = {ds: "Borderline: 24 of 120 marked wrong (seller " + C.seller + "…)", gem: "Flagged for word counting (seller " + W.cases.gem.seller + "…)",
-    gpt: "Clear: 37 of 100 wrong (seller " + W.cases.gpt.seller + "…)", attack: "Attack: a case citing a record that does not exist, then the real audit",
-    fake3: "Attack: three fake cases to use up the case limit, then the real audit"};
+  var names = {ds: "Borderline: 24 of 120 marked wrong (" + LABEL(C) + ")", gem: "Flagged for word counting (" + LABEL(W.cases.gem) + ")",
+    gpt: "Clear: 37 of 100 wrong (" + LABEL(W.cases.gpt) + ")", attack: "Attack: the seller cites a record that does not exist, then the buyer files the real audit",
+    fake3: "Attack: the seller files three fake cases to use up the case limit, then the buyer files the real audit",
+    m1: "Attack: the buyer cites a real but unrelated blockchain record with a large record, then files the real audit"};
   var K = W.contract || {};
   $("contract-line").innerHTML = K.address ? "Final contract on GenLayer Studio (GenLayer's test network): <a class=mono href=\"" + ex + "/address/" + K.address + "\">" +
     K.address.slice(0, 12) + "…</a>, code fingerprint <span class=mono>" + String(K.code_sha256).slice(0, 12) + "…</span> (the file in the repository)." : "";
-  $("live-intro").textContent = live.length ? "Recorded results of the final contract. For a decision on the questions, the lead validator's AI ruled, and other validators re-checked the records and the arithmetic and reached the same outcome with their own AI. Records checks need no AI. Every attempt, including earlier versions of the rules, is in PROGRESS.md." :
+  $("live-intro").textContent = live.length ? "Recorded results of the final contract. For a decision on the questions, the lead validator's AI ruled, and other validators re-checked the records and the arithmetic and reached the same outcome with their own AI. Records checks need no AI. Every attempt, including earlier versions of the rules, is in " : "";
+  if (live.length) { var pl0 = document.createElement("a"); pl0.href = "https://github.com/brilliantnodes/wrong-model-court/blob/main/PROGRESS.md"; pl0.textContent = "PROGRESS.md"; $("live-intro").appendChild(pl0); $("live-intro").appendChild(document.createTextNode(".")); }
+  if (!live.length) $("live-intro").textContent =
     "Live runs are recorded in PROGRESS.md.";
   $("live-note").textContent = W.live_note || "";
   function plain(r) {
-    if (r.code === "NE_RECEIPT") return ["Dismissed: the cited blockchain record does not exist. The seller's deposit went to the buyer.", r.code];
+    if (r.code === "NE_RECEIPT") return ["Dismissed: the cited blockchain record does not exist. The filer's deposit went to the other side.", r.code];
+    if (r.code === "NE_NOT_AUDIT_TX") return ["Dismissed at once: the cited blockchain record is real but is not an AntSeed audit (the court read only its short header, not its large record). The filer's deposit went to the other side.", r.code];
     if (r.code === "NE_NOT_RECORDED") return ["Dismissed: AntSeed had not recorded this verdict (a second auditor had not agreed).", r.code];
-    if (r.outcome === "ADJOURNED") return ["Set aside: gateways were down the whole time. Deposit returned; the buyer can file again.", "ADJOURNED"];
+    if (r.outcome === "ADJOURNED") return ["Set aside: gateways were down the whole time. Deposit returned; the next hour is the buyer's.", "ADJOURNED"];
     if (r.code === "NE_NOT_QUESTIONS") return ["Dismissed: flagged for word counting, nothing to re-check.", r.code];
     if (r.by_code) return ["Verdict upheld at the records check: no ruling on any question could change it. Buyer refunded.", "UPHELD by code"];
     if (r.outcome === "OVERTURNED") return ["Verdict overturned: " + (r.rerun ? r.rerun.k + " of " + D.length + " questions found unfair. " : "") + "Seller paid.", "OVERTURNED"];
@@ -340,7 +344,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
   });
   $("fine").innerHTML = "Fine print. Evidence: IPFS <span class=mono>" + C.cid + "</span>, Base transaction <span class=mono>" + C.base_tx.slice(0, 18) + "…</span>, block " +
     C.block + ", on-chain evidence hash <span class=mono>" + C.evidence_hash.slice(0, 16) + "…</span> (the redacted test copy in the repository is re-anchored to <span class=mono>" +
-    C.test_copy_evidence_hash.slice(0, 16) + "…</span>; tests/fixtures/MANIFEST.json lists both). Test: baseline p0 is the one-sided Clopper-Pearson upper bound (" +
+    C.test_copy_evidence_hash.slice(0, 16) + "…</span>; tests/fixtures/MANIFEST.json lists both), AntSeed epoch " + C.epoch + ". Sellers by AntSeed short id: " +
+    [C, W.cases.gpt].map(function (c) { return esc(LABEL(c)) + " <span class=mono>" + esc(c.seller) + "…</span>"; }).join(", ") + ". Test: baseline p0 is the one-sided Clopper-Pearson upper bound (" +
     CONF + ") of the reference's calibration mismatch rate (" + F.self_h + "/" + F.self_n + "); chance = P(X ≥ wrong | Binomial(read answers, p0)); \"wrong model\" when below " + ALPHA + ".";
   // ---- read a case live: a GenLayer read call (gen_call) through Studio's public JSON-RPC, encoded by hand
   function uleb(n, out) { n = BigInt(n); do { var b = Number(n & 0x7Fn); n >>= 7n; if (n > 0n) b |= 0x80; out.push(b); } while (n > 0n); }
@@ -399,7 +404,13 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
         "</b> (score " + esc(ic.score) + "). " + esc(ic.reasoning) + "</p><details><summary>Raw record from Studio (fine print)</summary><pre>" +
         esc(JSON.stringify({case: c, internet_court: ic}, null, 1)) + "</pre></details>";
     }).catch(function (e) {
-      box.textContent = "Could not read case " + n + " from GenLayer Studio (" + e.message + "). The recorded results above are from the same contract.";
+      read("totals", []).then(function (t) {
+        var total = Number(t.cases);
+        box.textContent = n >= total ? ("There is no case " + n + " on the final contract: it has " + total + " cases, numbered 0 to " + (total - 1) + ".") :
+          ("Could not read case " + n + " from GenLayer Studio just now. Please try again; the recorded results above are from the same contract.");
+      }).catch(function () {
+        box.textContent = "Could not reach GenLayer Studio just now. Please try again; the recorded results above are from the same contract.";
+      });
     });
   });
   render();

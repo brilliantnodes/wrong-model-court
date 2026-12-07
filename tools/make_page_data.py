@@ -3,7 +3,8 @@
 
     python3 tools/make_page_data.py [examples/live-<tag>.json ...]
 
-Sellers appear by shortened peer id only.
+Sellers appear under fictional labels (Seller A, B, C); their 8-character AntSeed short ids appear only in the page's
+fine print.
 """
 import json
 import sys
@@ -24,6 +25,7 @@ def original_evidence_hash(tx: str) -> str:
     return ""
 
 EXPLORER = "https://explorer-studio.genlayer.com"
+LABELS = {"472f6914": "Seller A", "4ae1f7ab": "Seller B", "7e990549": "Seller C"}
 
 
 def case_data(E, c):
@@ -31,7 +33,7 @@ def case_data(E, c):
     rc = E.parse_receipt(c.receipt, c.tx, c.cid)
     out = {"key": c.key, "cid": c.cid, "base_tx": c.tx, "block": rc["block"], "evidence_hash": original_evidence_hash(c.tx),
            "test_copy_evidence_hash": rc["evidence_hash"],
-           "auditor": rc["auditor"][:10], "model": c.model, "seller": c.peer[:8], "epoch": rc["epoch"], "code": ev["code"],
+           "auditor": rc["auditor"][:10], "model": c.model, "seller": c.peer[:8], "label": LABELS.get(c.peer[:8], "a seller"), "epoch": rc["epoch"], "code": ev["code"],
            "detail": ev.get("detail", "")}
     st = c.seller()["result"]["stats"]
     out["auditor_stats"] = {"h": st["targetHamming"], "n": st["targetTotal"], "self_h": st["selfHamming"], "self_n": st["selfTotal"],
@@ -77,7 +79,7 @@ def live_rows(paths):
                         "state": fin.get("state"), "struck_ids": (fin.get("ruling") or {}).get("struck_ids"),
                         "reasons": (fin.get("ruling") or {}).get("reasons"), "by_code": (fin.get("ruling") or {}).get("by_code"),
                         "rerun": (fin.get("ruling") or {}).get("rerun"), "hearings": fin.get("hearings")})
-    order = {"ds": 0, "gpt": 1, "gem": 2, "attack": 3, "fake3": 4}
+    order = {"ds": 0, "gpt": 1, "gem": 2, "attack": 3, "fake3": 4, "m1": 5}
     return sorted(out, key=lambda r: (order.get(r.get("case"), 9), r.get("step") == "final", r.get("at") or ""))
 
 
@@ -107,6 +109,12 @@ def live_note(E, paths) -> str:
             out.append(f"The borderline ruling came on the {ordinal} hearing: {first} ended with no agreement among the "
                        f"validators, which changes nothing.")
         same = E.rerun(ev, ours)["outcome"] == fin.get("outcome")
+        if fin.get("outcome") == "INCONCLUSIVE" and len(struck) == 1:
+            out.append("The lead validator's reading struck only one of the " + str(len(ev["disputed"])) + " questions"
+                       + (" (the bismuth question, one of the 11 we think are contested)" if struck == [pos.get("llm:physics:8abb7704f451")] else "")
+                       + ". That leaves the verdict one question from the line, so the money split. Striking three of the contested "
+                       "questions would have overturned it (try \"Strike the clearest three\" above).")
+            return " ".join(out)
         out.append(f"The deciding reading struck {len(struck)} of {len(ev['disputed'])} questions: {len(ours)} of the 11 we think are "
                    f"contested, and {len(kept)} we would keep" + (" (including the Jack Ryan question, whose expected answer is right)" if JACK in kept else "")
                    + (f". On our {len(ours)} alone the outcome is the same." if same else f". On our {len(ours)} alone the outcome would differ."))
@@ -137,7 +145,7 @@ def jury(E, paths):
 def main():
     E = engine_namespace()
     final = json.loads(Path([a for a in sys.argv[1:] if "/live-" in a][0].split(":")[0]).read_text())
-    data = {"generated": "7 Dec 2026", "explorer": EXPLORER, "rpc": "https://studio.genlayer.com/api",
+    data = {"generated": "8 Dec 2026", "explorer": EXPLORER, "rpc": "https://studio.genlayer.com/api",
             "contract": {"address": final.get("contract"), "deploy_tx": final.get("deploy_tx"), "code_sha256": final.get("code_sha256")}, "cases": {c.key: case_data(E, c) for c in (DS, GEM, GPT, GPT_SAME)},
             "live": live_rows([a for a in sys.argv[1:] if "/live-" in a]),
             "jury": jury(E, [a for a in sys.argv[1:] if "/jury-" in a]),

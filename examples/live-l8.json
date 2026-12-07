@@ -1,5 +1,5 @@
 {
- "studio_refs": "Studio references redacted (tools/redact_examples.py): the public Studio records of this early run hold copies of the public evidence, including full seller ids, so every Studio transaction hash and address here is replaced by sha256 of its lower-case text. Results and counts are unchanged.",
+ "studio_refs": "Studio references redacted (tools/redact_examples.py): the public Studio records of this early run hold copies of the public evidence, including full seller ids, so every Studio transaction hash and address here is replaced by sha256 of its lower-case text (unsalted: this removes direct links, it does not stop matching by hashing Studio's public transaction list). Results and counts are unchanged.",
  "kind": "live",
  "tag": "l8",
  "network": "studionet",

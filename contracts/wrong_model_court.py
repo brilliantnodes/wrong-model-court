@@ -24,9 +24,11 @@ A hearing, run by every GenLayer validator on its own:
      escrow pays out accordingly.
 
 Lifecycle: file_case (bond; each side may file at most three cases per deal) -> verify (evidence and eligibility,
-checked by code with strict agreement, no model; a case whose evidence never checks out is dismissed and costs the filer
-the bond, never a split; a case stopped only by fetch outages is adjourned: bond back, nobody penalised) -> hear (the
-jury) -> settle, or, if the jury reaches no ruling within the hearing window, expire() splits the escrow.
+checked by code with strict agreement, no model; the cited Base transaction must have been sent to AntSeed's audit
+contract and be for the deal's epoch and model before any file is fetched; a case whose evidence never checks out is
+dismissed and costs the filer the bond, never a split; a case stopped only by fetch outages is adjourned once per side
+per deal: bond back, nobody penalised) -> hear (the jury) -> settle, or, if no ruling comes within the hearing window
+for any reason, expire() splits the escrow.
 Every outcome, the split included, needs validators that reach it with their own reading.
 See DESIGN.md.
 """
@@ -38,9 +40,12 @@ import hashlib
 import json
 import math
 
-VERSION = "wmc-3"
+VERSION = "wmc-4"
 GATEWAYS = ("https://gateway.pinata.cloud/ipfs/", "https://ipfs.filebase.io/ipfs/", "https://dweb.link/ipfs/", "https://ipfs.io/ipfs/")
-BASE_RPCS = ("https://mainnet.base.org", "https://1rpc.io/base", "https://base.drpc.org", "https://base-rpc.publicnode.com")
+# publicnode answers HTTP 403 (not "null") for a transaction it does not know, and 1rpc sometimes answers 410: the fifth
+# RPC keeps "no such transaction" provable by two RPCs even when those two do not answer
+BASE_RPCS = ("https://mainnet.base.org", "https://1rpc.io/base", "https://base.drpc.org", "https://base-rpc.publicnode.com",
+             "https://gateway.tenderly.co/public/base")
 RPC_QUORUM = 2                  # every RPC is asked; two must return the same anchor (or report no such transaction, with none returning it)
 KBF_AUDITS = "0x86b92dc48ef7c5a12de6e44409e83c8ef36657ff"           # AntseedKbfAudits on Base mainnet
 MODEL_AUDITED = "0x9a4f8d1e4b94f34fe4401b1e08d52a400df320aaf9c6e156d12f096ec462e4ea"  # its ModelAudited event topic
@@ -51,6 +56,7 @@ SELLER_KIND = "antseed-buyer-proxy-kbf-audit"
 PUBLICATION_KIND = "antseed-verifier-ipfs-publication"
 KNOWN_TEST = "one-sided-binomial"
 MAX_FILE = 4 * 1024 * 1024      # bytes, per fetched file
+MAX_TX_ANSWER = 1024 * 1024     # bytes: Base caps a transaction at 128 KB, so the answer about one is far smaller
 MAX_DISPUTED = 60               # mismatched probes a hearing will put to the model
 MAX_STRIKE_SHARE = 0.75         # a reading that strikes more than three quarters of the disputed probes is not used
 STRIKE_BAND = 2                 # validators' strike counts may differ by this much, or by half the disputed probes
@@ -62,7 +68,7 @@ OUTCOMES = ("UPHELD", "OVERTURNED", "INCONCLUSIVE")
 REASONS = ("CLEAR", "AMBIGUOUS_QUESTION", "BOTH_DEFENSIBLE", "UNIT_OR_FORMAT", "PARSING_ARTEFACT", "REFERENCE_WRONG")
 # not eligible: nothing a court can re-grade, or evidence that does not hold together (deterministic: every honest
 # node reaches the same code from the same bytes)
-NE_CODES = ("NE_RECEIPT", "NE_NO_AUDIT_EVENT", "NE_CID", "NE_SUMMARY", "NE_NO_SELLER", "NE_SELLER_FILE", "NE_NOT_DIFF",
+NE_CODES = ("NE_RECEIPT", "NE_NOT_AUDIT_TX", "NE_NO_AUDIT_EVENT", "NE_CID", "NE_SUMMARY", "NE_NO_SELLER", "NE_SELLER_FILE", "NE_NOT_DIFF",
             "NE_NOT_RECORDED", "NE_NOT_QUESTIONS", "NE_TARGET", "NE_EPOCH", "NE_STATS", "NE_REPRODUCE", "NE_TOO_MANY")
 VERIFIED_CODES = ("VERIFIED",)
 # no ruling this time: a fetch or the model failed (the case stays open; anyone may call the hearing again)
@@ -77,6 +83,49 @@ def canon(obj) -> str:
 
 def sha256_hex(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def _rol64(a: int, n: int) -> int:
+    n %= 64
+    return ((a << n) | (a >> (64 - n))) & 0xFFFFFFFFFFFFFFFF if n else a
+
+
+def _keccak_f(lanes: list) -> None:
+    """Keccak-f[1600] on lanes[x][y] (after the Keccak team's CompactFIPS202 reference), in place."""
+    r = 1
+    for _round in range(24):
+        c = [lanes[x][0] ^ lanes[x][1] ^ lanes[x][2] ^ lanes[x][3] ^ lanes[x][4] for x in range(5)]
+        dd = [c[(x + 4) % 5] ^ _rol64(c[(x + 1) % 5], 1) for x in range(5)]
+        for x in range(5):
+            for y in range(5):
+                lanes[x][y] ^= dd[x]
+        x, y = 1, 0
+        cur = lanes[x][y]
+        for t in range(24):
+            x, y = y, (2 * x + 3 * y) % 5
+            cur, lanes[x][y] = lanes[x][y], _rol64(cur, (t + 1) * (t + 2) // 2)
+        for y in range(5):
+            row = [lanes[x][y] for x in range(5)]
+            for x in range(5):
+                lanes[x][y] = row[x] ^ ((~row[(x + 1) % 5]) & row[(x + 2) % 5] & 0xFFFFFFFFFFFFFFFF)
+        for j in range(7):
+            r = ((r << 1) ^ ((r >> 7) * 0x71)) % 256
+            if r & 2:
+                lanes[0][0] ^= 1 << ((1 << j) - 1)
+
+
+def keccak256_hex(data: bytes) -> str:
+    """Ethereum's keccak-256 (not SHA3-256): AntSeed's on-chain model hash is keccak256 of the service name."""
+    rate = 136
+    msg = bytearray(data) + b"\x01"
+    msg += b"\x00" * ((-len(msg)) % rate)
+    msg[-1] |= 0x80
+    lanes = [[0] * 5 for _ in range(5)]
+    for off in range(0, len(msg), rate):
+        for i in range(rate // 8):
+            lanes[i % 5][i // 5] ^= int.from_bytes(bytes(msg[off + 8 * i:off + 8 * i + 8]), "little")
+        _keccak_f(lanes)
+    return b"".join(lanes[i % 5][i // 5].to_bytes(8, "little") for i in range(4)).hex()
 
 
 def is_hex(s, n: int) -> bool:
@@ -358,12 +407,67 @@ def receipt_kind(raw: bytes, tx: str) -> str:
     return "other"
 
 
+def tx_request(tx: str) -> str:
+    return canon({"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionByHash", "params": [tx]})
+
+
+def tx_kind(raw: bytes, tx: str) -> tuple:
+    """An eth_getTransactionByHash answer: ('tx', the lower-case address it was sent to, '' for a contract creation),
+    ('missing', '') for a well-formed "no such transaction" (result null), or ('other', '') for anything else."""
+    try:
+        j = json.loads(raw.decode("utf-8"))
+    except Exception:
+        return "other", ""
+    if not isinstance(j, dict) or j.get("jsonrpc") != "2.0" or "error" in j or "result" not in j:
+        return "other", ""
+    r = j["result"]
+    if r is None:
+        return "missing", ""
+    if isinstance(r, dict) and str(r.get("hash", "")).lower() == tx.lower():
+        to = r.get("to")
+        return "tx", (to.lower() if isinstance(to, str) else "")
+    return "other", ""
+
+
+def audit_tx_check(post, tx: str):
+    """Before any receipt or file is fetched: the cited transaction itself (small: Base caps a transaction at 128 KB),
+    from every RPC. It must have been sent to AntSeed's audit contract. Two RPCs must agree on where it was sent: if
+    that is anywhere else, the case cites something that is not an AntSeed audit (NE_NOT_AUDIT_TX: dismissed, bond
+    lost), so a filer can no longer cite a real but huge transaction whose receipt no RPC answer can carry and pass the
+    resulting failures off as an outage. "No such transaction" needs two RPCs saying so and none returning it.
+    Returns {"code": ""} to go on, {"code": NE_*} or None (no agreement: F_RECEIPT)."""
+    sent_to, absent = [], 0
+    for rpc in BASE_RPCS:
+        try:
+            status, raw = post(rpc, tx_request(tx))
+        except Exception:
+            continue
+        if int(status) != 200 or len(raw) > MAX_TX_ANSWER:
+            continue
+        kind, to = tx_kind(raw, tx)
+        if kind == "missing":
+            absent += 1
+        elif kind == "tx":
+            sent_to.append(to)
+    if absent >= RPC_QUORUM and not sent_to:
+        return {"code": "NE_RECEIPT", "detail": f"{absent} RPCs report no such transaction on Base, none returned it"}
+    agreed = sorted(set(t for t in sent_to if sent_to.count(t) >= RPC_QUORUM))
+    if len(agreed) != 1:
+        return None
+    if agreed[0] != KBF_AUDITS:
+        return {"code": "NE_NOT_AUDIT_TX", "detail": f"the transaction was sent to {(agreed[0] or 'no address')[:12]}..., not to AntSeed's audit contract: it is not an AntSeed audit"}
+    return {"code": ""}
+
+
 def anchor_from_rpcs(post, tx: str, cid: str) -> dict:
-    """Ask every RPC once (the answer never depends on which RPCs answer first). The parsed anchor (or refusal) that
-    RPC_QUORUM of them return identically wins; if two different ones both reach the quorum, there is no answer.
-    "No such transaction" (NE_RECEIPT) needs RPC_QUORUM RPCs saying so and none returning a receipt for it (a lagging
-    node must not outvote one that has the receipt). Returns None if neither (F_RECEIPT).
-    post(url, body) -> (status, bytes); it may raise."""
+    """First the transaction itself (audit_tx_check); then the receipt. Ask every RPC once (the answer never depends on
+    which RPCs answer first). The parsed anchor (or refusal) that RPC_QUORUM of them return identically wins; if two
+    different ones both reach the quorum, there is no answer. "No such transaction" (NE_RECEIPT) needs RPC_QUORUM RPCs
+    saying so and none returning a receipt for it (a lagging node must not outvote one that has the receipt). Returns
+    None if neither (F_RECEIPT). post(url, body) -> (status, bytes); it may raise."""
+    first = audit_tx_check(post, tx)
+    if first is None or first["code"]:
+        return first
     seen, missing = [], 0
     for rpc in BASE_RPCS:
         try:
@@ -864,6 +968,12 @@ def gather_evidence(case: dict, post, get) -> dict:
         return {"result": not_eligible(rc["code"], rc.get("detail", ""))}
     anchor = {"cid": cid, "tx": tx, "block": rc["block"], "evidence_hash": rc["evidence_hash"], "auditor": rc["auditor"],
               "epoch": rc["epoch"], "model_hash": rc["model_hash"]}
+    # the deal's epoch and model are checked against the on-chain event before any file is fetched: an audit of
+    # another epoch or model is not eligible even if its files are no longer served (no outage can be claimed for it)
+    if rc["epoch"] != epoch:
+        return {"result": not_eligible("NE_EPOCH", f"the audit is for epoch {rc['epoch']}, the deal for epoch {epoch}", anchor)}
+    if rc["model_hash"] != keccak256_hex(str(model).encode("utf-8")):
+        return {"result": not_eligible("NE_TARGET", "the audit on Base is for another model than the deal's", anchor)}
     sum_path, sum_raw, readable = fetch_summary(get, cid, rc["evidence_hash"], mirror)
     if not readable:
         return {"result": no_ruling("F_PUBLICATION", "no gateway served a readable publication.json")}
@@ -923,6 +1033,26 @@ def leader_holds(leader: dict, g: dict) -> bool:
     return canon(r) == canon(leader["rerun"]) and leader.get("struck_ids") == [ev["disputed"][j]["id"] for j in leader["struck"]]
 
 
+DISMISSED_WORDS = {  # plain words for a dismissal, for the decision view (the code itself stays in the case record)
+    "NE_RECEIPT": "the cited blockchain record does not exist",
+    "NE_NOT_AUDIT_TX": "the cited blockchain record is not an AntSeed audit",
+    "NE_NO_AUDIT_EVENT": "the cited blockchain record holds no single AntSeed audit",
+    "NE_CID": "the audit on the blockchain points to other files",
+    "NE_SUMMARY": "the audit files do not belong to this audit",
+    "NE_SELLER_FILE": "the seller's audit file does not belong to this audit",
+    "NE_NO_SELLER": "the audit has no result for this seller",
+    "NE_TARGET": "the audit is for another seller or model",
+    "NE_EPOCH": "the audit is for another week (epoch) than the deal",
+    "NE_NOT_DIFF": "the audit did not mark this seller \"wrong model\"",
+    "NE_NOT_RECORDED": "AntSeed had not recorded the \"wrong model\" mark with this audit",
+    "NE_NOT_QUESTIONS": "the mark came from a word-count or echo check, so there are no answers to re-check",
+    "NE_STATS": "the audit's files disagree with each other",
+    "NE_REPRODUCE": "the court could not reproduce the auditor's own numbers",
+    "NE_TOO_MANY": "too many disputed questions for one hearing",
+    "UNVERIFIED": "the records were never checked within the time allowed",
+}
+
+
 def mandate_id(model: str, epoch, peer_sha: str) -> str:
     """One mandate id for a deal's subject (model, epoch, seller fingerprint), used by the contract's decision view
     and by the CLI's review input alike."""
@@ -945,9 +1075,9 @@ def internet_court_decision(deal: dict, case: dict) -> dict:
     elif st == "CLOSED":
         decision, score, why = "escalate", 50, "Contested: the jury was not decisive (or no ruling came within the hearing window). The agreed fallback, a 50/50 split, has already been executed."
     elif st == "DISMISSED":
-        decision, score, why = "continue", 50, "Case dismissed (" + str(outcome) + "): nothing to re-grade, or the evidence never checked out. No ruling on the merits; the filer's bond went to the other side and the deal continues."
+        decision, score, why = "continue", 50, "Case dismissed: " + DISMISSED_WORDS.get(str(outcome), "the records did not check out") + ". No ruling on the merits; the filer's deposit went to the other side and the deal continues."
     elif st == "ADJOURNED":
-        decision, score, why = "continue", 50, "Case adjourned: outages stopped the court from reading the evidence. Nobody is penalised (bond returned) and the deal continues; the buyer has time to file again."
+        decision, score, why = "continue", 50, "Case set aside: outages stopped the court from checking the records. Nobody is penalised (bond returned) and the deal continues; the buyer has the next hour to file again."
     else:
         decision, score, why = "pending", 50, "Case open (" + str(st) + "): no decision yet."
     struck = ruling.get("struck_ids") or []
@@ -1052,7 +1182,8 @@ VERIFY_MINUTES = 60           # the filer has this long to get the evidence veri
 HEAR_MINUTES = 60             # after verification: no jury ruling by then and expire() splits the escrow
 EXTEND_MINUTES = 30           # a failed fetch (a gateway or RPC outage) extends the current window by this much
 MAX_EXTENSIONS = 4            # at most, per case
-REOPEN_MINUTES = 60           # after a seller's case is dismissed, or any case is adjourned, the buyer has at least this long to file
+REOPEN_MINUTES = 60           # after a seller's case is dismissed, or any case is adjourned, the next hour is the buyer's
+MAX_ADJOURNMENTS_PER_SIDE = 1 # per deal: after that, a case stopped only by outages is dismissed like any unchecked case
 MIN_BOND_PERCENT = 10         # the filing bond is at least this share of the price (and at least 1 wei)
 MAX_RELEASE_MIN = 60 * 24 * 60
 MAX_DEALS = 5000
@@ -1175,15 +1306,20 @@ class WrongModelCourt(gl.Contract):
         c["state"], c["outcome"], c["closed_at"], c["bond_to"] = "DISMISSED", code, now, other
         d["state"] = "OPEN"
         d["release_at"] = max(d["release_at"], now + (REOPEN_MINUTES if c["filer"] == d["seller"] else 0))
+        if c["filer"] == d["seller"]:
+            d["buyer_turn_until"] = now + REOPEN_MINUTES  # the seller cannot refile into the buyer's hour
 
     def _adjourn(self, d: dict, c: dict, reason: str, now: int) -> None:
-        """Every recorded attempt failed to fetch the evidence (an RPC or gateway outage): nobody is penalised. The
-        filer's bond is returned, the deal reopens and the buyer has at least REOPEN_MINUTES to file (again)."""
+        """Every recorded verification attempt failed to fetch the records (an RPC or gateway outage): nobody is
+        penalised, once per side per deal. The filer's bond is returned, the deal reopens and the next REOPEN_MINUTES
+        are the buyer's (the seller cannot file in them). The case still counts toward its side's three filings."""
         self._credit(c["filer"], int(c["bond"]))
         c["state"], c["outcome"], c["closed_at"], c["bond_to"] = "ADJOURNED", "OUTAGE", now, c["filer"]
         c["ruling"] = {"fallback": reason}
         d["state"] = "OPEN"
+        d["adjourned"][c["role"]] = int(d["adjourned"][c["role"]]) + 1
         d["release_at"] = max(d["release_at"], now + REOPEN_MINUTES)
+        d["buyer_turn_until"] = now + REOPEN_MINUTES
 
     def _extend(self, c: dict, r: dict) -> None:
         """A failed fetch is an outage, not a disagreement: extend the current window, a bounded number of times."""
@@ -1229,10 +1365,12 @@ class WrongModelCourt(gl.Contract):
                                      "for that epoch is DIFF from the question test and the DIFF stands on appeal, the buyer is refunded.",
                  "evidence": "the audit's Base transaction (ModelAudited event) and its files by IPFS CID, hash-checked",
                  "fallback": "no jury ruling within the hearing window: the escrow splits 50/50; evidence never verified: case "
-                             "dismissed (bond to the other side); stopped only by outages: case adjourned (bond returned)"}
+                             "dismissed (bond to the other side); verification stopped only by outages: case adjourned (bond "
+                             "returned), once per side per deal"}
         d = {"id": i, "buyer": self._me(), "seller": seller_addr, "peer_sha256": peer_sha256, "model": model, "epoch": epoch,
              "amount": str(amount), "bond": str(bond), "opened_at": now, "release_at": now + release_minutes,
-             "state": "OPEN", "cases": [], "filed": {"BUYER": 0, "SELLER": 0}, "settled_at": 0, "paid": [], "terms": terms}
+             "state": "OPEN", "cases": [], "filed": {"BUYER": 0, "SELLER": 0}, "adjourned": {"BUYER": 0, "SELLER": 0},
+             "buyer_turn_until": 0, "settled_at": 0, "paid": [], "terms": terms}
         self._put_deal(d)
         self.held = u256(int(self.held) + amount)
         return {"deal": i, "release_at": d["release_at"]}
@@ -1284,6 +1422,8 @@ class WrongModelCourt(gl.Contract):
         role = "BUYER" if me == d["buyer"] else "SELLER"
         if int(d["filed"][role]) >= MAX_CASES_PER_SIDE:
             raise gl.vm.UserError(f"the {role.lower()} has filed its maximum number of cases for this deal")
+        if role == "SELLER" and now < int(d["buyer_turn_until"]):
+            raise gl.vm.UserError(f"this hour is the buyer's to file in: the seller may file from {minute_iso(int(d['buyer_turn_until']))}")
         if int(gl.message.value or 0) != int(d["bond"]):
             raise gl.vm.UserError(f"send exactly the bond, {d['bond']} wei")
         if not valid_cid(cid):
@@ -1367,11 +1507,12 @@ class WrongModelCourt(gl.Contract):
 
     @gl.public.write
     def expire(self, case_id: int) -> dict:
-        """After the current window (anyone may call). If every recorded attempt in the window failed only to fetch the
-        evidence (an outage), the case is adjourned: bond back to the filer, the deal reopens, the buyer gets time to
-        file again. Otherwise a case whose evidence was never verified is dismissed: the bond goes to the other side
-        and the deal reopens, never a split; and a verified case with no jury ruling in the hearing window settles
-        INCONCLUSIVE: the escrow splits and the bond returns to the filer."""
+        """After the current window (anyone may call). Before verification: if every recorded attempt failed only to
+        fetch the records (an outage), the case is adjourned, once per side per deal: bond back to the filer, the deal
+        reopens, the next hour is the buyer's. Otherwise (or once that side's adjournment is used) a case whose evidence
+        was never verified is dismissed: the bond goes to the other side and the deal reopens, never a split. After
+        verification, no jury ruling in the hearing window, for whatever reason (jury disagreement, a model or gateway
+        outage), settles INCONCLUSIVE: the escrow splits and the bond returns to the filer."""
         now = self._tick()
         c = self._case(case_id)
         if c["state"] not in ("FILED", "VERIFIED"):
@@ -1380,12 +1521,16 @@ class WrongModelCourt(gl.Contract):
             raise gl.vm.UserError("the deadline has not passed")
         d = self._deal(c["deal"])
         tried = [h for h in c["hearings"] if h.get("step") == ("verify" if c["state"] == "FILED" else "hear")]
-        if tried and all(h.get("decision") == "NO_RULING" and str(h.get("code", "")).startswith("F_") for h in tried):
+        outage = bool(tried) and all(h.get("decision") == "NO_RULING" and str(h.get("code", "")).startswith("F_") for h in tried)
+        spare = int(d["adjourned"][c["role"]]) < MAX_ADJOURNMENTS_PER_SIDE
+        if c["state"] == "FILED" and outage and spare:
             reason = f"outage: all {len(tried)} recorded attempt(s) in the window failed to fetch the evidence, last {tried[-1]['code']}"
             self._adjourn(d, c, reason, now)
             out = {"case": case_id, "outcome": "ADJOURNED", "reason": reason}
         elif c["state"] == "FILED":
             reason = "the evidence was never verified: " + (f"{len(tried)} recorded attempt(s), last {tried[-1]['code']}" if tried else "verify was never called")
+            if outage:
+                reason += f"; the {c['role'].lower()} has already used its one adjournment for this deal"
             c["ruling"] = {"fallback": reason}
             self._dismiss(d, c, "UNVERIFIED", now)
             out = {"case": case_id, "outcome": "DISMISSED", "reason": reason}
@@ -1449,5 +1594,5 @@ class WrongModelCourt(gl.Contract):
                 "max_strike_share": str(MAX_STRIKE_SHARE), "strike_band": f"max({STRIKE_BAND}, disputed // 2)",
                 "verify_minutes": VERIFY_MINUTES, "hearing_minutes": HEAR_MINUTES, "extend_minutes": EXTEND_MINUTES,
                 "max_extensions": MAX_EXTENSIONS, "reopen_minutes": REOPEN_MINUTES, "min_bond_percent": MIN_BOND_PERCENT,
-                "max_cases_per_side": MAX_CASES_PER_SIDE, "outcomes": list(OUTCOMES), "not_eligible": list(NE_CODES),
+                "max_cases_per_side": MAX_CASES_PER_SIDE, "max_adjournments_per_side": MAX_ADJOURNMENTS_PER_SIDE, "outcomes": list(OUTCOMES), "not_eligible": list(NE_CODES),
                 "no_ruling": list(NR_CODES)}

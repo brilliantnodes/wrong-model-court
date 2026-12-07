@@ -715,14 +715,20 @@ def test_shortcut_equals_brute_force_on_altered_cases(E):
 
 
 class FakeRPC:
-    """post(url, body) for anchor_from_rpcs: answers per RPC url."""
+    """post(url, body) for anchor_from_rpcs: receipt answers per RPC url; the transaction answers (`txs`, per url)
+    default to the ones that go with each receipt answer (common.tx_answer). `calls` lists the receipt requests."""
 
-    def __init__(self, answers):
-        self.answers, self.calls = answers, []
+    def __init__(self, answers, txs=None):
+        self.answers, self.calls, self.tx_calls = answers, [], []
+        self.txs = txs if txs is not None else {u: tx_answer(a) for u, a in answers.items()}
 
     def __call__(self, url, body):
-        self.calls.append(url)
-        a = self.answers.get(url)
+        if json.loads(body)["method"] == "eth_getTransactionByHash":
+            self.tx_calls.append(url)
+            a = self.txs.get(url)
+        else:
+            self.calls.append(url)
+            a = self.answers.get(url)
         if a is None:
             raise OSError("down")
         return a
@@ -944,7 +950,7 @@ def test_gather_refuses_an_unrecorded_diff(E):
     def run(case, receipt):
         files = {f"https://gateway.pinata.cloud/ipfs/{case.cid}/{p}": b for p, b in case.files.items()}
         get = lambda url: (200, files[url]) if url in files else (404, b"")  # noqa: E731
-        post = lambda url, body: (200, receipt)  # noqa: E731
+        post = lambda url, body: tx_answer((200, receipt)) if "eth_getTransactionByHash" in body else (200, receipt)  # noqa: E731
         case_in = {"cid": case.cid, "tx": case.tx, "peer_sha256": case.peer_sha, "model": case.model, "epoch": 34, "mirror": ""}
         return E.gather_evidence(case_in, post, get)
     g = run(DS, _with_report(DS, reports=1))

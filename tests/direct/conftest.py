@@ -41,3 +41,35 @@ def _patch_warp():
 
 
 _patch_warp()
+
+
+# Base RPC answers depend on the JSON-RPC method in the POST body (eth_getTransactionByHash, then
+# eth_getTransactionReceipt), but genlayer-test matches web mocks on the URL only. For matching, append "#<method>" to a
+# JSON-RPC POST's URL; tests/direct/common.py registers RPC mocks per method that way.
+def _patch_rpc_routing():
+    import json as _json
+
+    from gltest.direct import wasi_mock as _wm
+
+    original = _wm._handle_web_request
+    if getattr(original, "_rpc_routed", False):
+        return
+
+    def handle(vm, data):
+        if isinstance(data, dict) and data.get("method") == "POST":
+            body = data.get("body")
+            try:
+                if isinstance(body, (bytes, bytearray, memoryview)):
+                    body = bytes(body).decode("utf-8")
+                m = _json.loads(body).get("method")
+            except Exception:
+                m = None
+            if isinstance(m, str):
+                data = dict(data, url=str(data.get("url", "")) + "#" + m)
+        return original(vm, data)
+
+    handle._rpc_routed = True
+    _wm._handle_web_request = handle
+
+
+_patch_rpc_routing()

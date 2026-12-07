@@ -140,7 +140,7 @@ minimax-m3 and gpt-oss-120b did not. Under the new rule that is a legitimate spl
 and it shows again that the draw of validators matters. The ruling record still carried a sentence from the old rule
 ("or endorsed every strike of a split"), so the contract was corrected and redeployed, and every case was run again.
 
-### Live on the final contract (06:38 to 06:59)
+### Live on the morning's last contract (06:38 to 06:59; replaced after the third audit)
 
 Contract `0x56382Df9A84C36E3efB302bc4D0bb6d009B9A5ff` on GenLayer Studio (deploy tx
 `0xe5c7baa8ddaa8d50a4a1d9260647a78b9f9a419a2d5d7811f1f252c32b8202de`), code SHA-256
@@ -150,7 +150,7 @@ model as Studio reports it; Studio lets a validator fall back to another model.
 
 | case | result | transaction |
 |---|---|---|
-| Borderline DIFF (24 of 120), buyer filed | verified `0x2b9319659b4b3efd8849a662532a77312b0875cca653ebe1fcc6213db6bbefcc` (AntSeed recorded the DIFF: 2 of 2 reports). Hearings 1 and 2 ended UNDETERMINED (no agreement after four rounds each; the last leaders, claude-sonnet-5.5 with 17 strikes and gpt-oss-120b with 10, both proposed OVERTURNED but were not joined by enough validators), which changed nothing: `0x5ecf1171eca5079ad9ca593b8bb4f3eefa27ef921353b15e0fcc07bcf31b6d32`, `0xd551088c2a7356799698d206912b316bed07c5ebcda6d5259770d4a01759deb6`. Hearing 3: **OVERTURNED** in the first round: the leader (deepseek-v4.1-flash) struck 8 of 24 (rerun 16 of 112, p 0.340); validators running kimi-k2.7-code and claude-sonnet-5.5 reached OVERTURNED themselves, gemini-3.5-flash-lite and gpt-6.1-sol did not. Seller paid 5 GEN plus the buyer's 1 GEN deposit. | `0x4f1d2a8b7b34ece1adfdc48dce1bade082cc0a44b3c47149e15dd5c40e07e565` |
+| Borderline DIFF (24 of 120), buyer filed | verified `0x2b9319659b4b3efd8849a662532a77312b0875cca653ebe1fcc6213db6bbefcc` (AntSeed recorded the DIFF: 2 of 2 reports). Hearings 1 and 2 ended UNDETERMINED (no agreement after four rounds each; the last leaders, claude-sonnet-5.5 with 17 strikes and gpt-oss-120b with 10, both proposed OVERTURNED but were not joined by enough validators), which changed nothing: `0x5ecf1171eca5079ad9ca593b8bb4f3eefa27ef921353b15e0fcc07bcf31b6d32`, `0xd551088c2a7356799698d206912b316bed07c5ebcda6d5259770d4a01759deb6`. Hearing 3: **OVERTURNED** in the first round: the leader (deepseek-v4.1-flash) struck 8 of 24 (rerun 16 of 112, p 0.340); two validators reached OVERTURNED on their own reading (Studio lists their main models as kimi-k2.7-code and claude-sonnet-5.5, but its usage record shows both answers came from claude-sonnet-5.5, one through Studio's fallback after the kimi model timed out; corrected after the third audit), gemini-3.5-flash-lite and gpt-6.1-sol did not. Seller paid 5 GEN plus the buyer's 1 GEN deposit. | `0x4f1d2a8b7b34ece1adfdc48dce1bade082cc0a44b3c47149e15dd5c40e07e565` |
 | Clear DIFF (37 of 100), seller filed | **UPHELD by code** at verification (leader minimax-m3; claude-sonnet-5.5 and qwen3.8-27b agreed). Buyer refunded and paid the seller's deposit. | `0x125ac79bc65e03286d9f3535a3b60d454047936f1d6c7418fb09fbf4af3ed14d` |
 | Token-check DIFF, buyer filed | **Dismissed** (NE_NOT_QUESTIONS); deposit to the seller; the deal reopened. | `0x203d2b1c76122b9e9f7620f422d6069d57122320f492741cbc5cb85c4fa8b5ce` |
 | Attack: seller files citing a Base tx that does not exist | **Dismissed** at verification (NE_RECEIPT: two RPCs report no such transaction, none returned it); deposit to the buyer. | `0xbeef8676d12c3d2d120f78a9db7c5f57d4fe26348fa0ba042379a0fc794fbb77` |
@@ -164,9 +164,94 @@ struck 8 questions: 5 of the 11 we think are contested (tests/fixtures/SOURCES.m
 Jack Ryan question (the expected answer, five actors, is right); on our 5 alone the outcome is the same. The
 token-check deal reopened after the dismissal, so its 5 GEN stays in escrow until its release time.
 
-## Where things stand (07:10)
+## Where things stood (07:10)
 
-- 427 direct-mode tests pass; 70 of 70 mutants caught (`examples/mutation-result.txt`).
-- The web page is ready for GitHub Pages from `docs/` (not switched on yet), with a "read a case live" box that reads
-  any case from Studio in the browser.
+- 427 direct-mode tests passed; 70 of 70 mutants caught.
+- The web page was ready for GitHub Pages from `docs/`. (Pages was switched on later that day:
+  https://brilliantnodes.github.io/wrong-model-court/.)
+- Not done: Bradbury testnet.
+
+### Third independent audit and fixes (20:00 to 21:20)
+
+A third, final independent audit rated the build "ready after fixes": no critical or high findings, three medium and
+eight low. Fixed:
+
+- **A fake case dressed up as an outage (medium, M1).** A filer could cite a real Base transaction whose record is too
+  large for any blockchain gateway answer (over 4 MB: about 12,500 empty events, under a dollar of gas). Every records
+  check then failed as "could not fetch", and the case was set aside with the deposit returned instead of thrown out.
+  Three such filings let a buyer hold the seller's payment for 717 minutes at no cost, and a seller could time the
+  buyer's last hour the same way. Now:
+  - the court first asks every gateway for the cited transaction itself (always small) and requires two to agree that
+    it was sent to AntSeed's audit contract; anything else is "not an AntSeed audit": thrown out, deposit lost, and the
+    large record is never fetched;
+  - the audit's week (epoch) and model are read from the blockchain event and compared with the deal before any file
+    is fetched, so a real audit of another week or model whose files are gone is thrown out, not taken for an outage;
+  - a case can be set aside only before its records are checked, and only once per side per deal; a second such case
+    from the same side is thrown out. With a genuine outage the buyer's worst delay is now 418 minutes, 239 of them
+    free (the auditor's scenario, replayed in `tests/direct/test_audit3.py`);
+  - after a set-aside or a dismissed seller case, the next hour is the buyer's alone: the seller cannot refile into it.
+- **"Two validators running two other AIs" (medium, M2).** Studio's usage record for the deciding hearing on the
+  previous contract shows both agreeing answers came from claude-sonnet-5.5, one through Studio's fallback. Corrected
+  above and in the README; the README now says where a fallback shows in Studio's record.
+- **Mutants that survived (medium, M3).** The auditor's four kill tests are in, plus a test and a mutant for every new
+  rule. One old mutant became equivalent (only unverified cases can be set aside now, and their failed attempts are
+  always fetch failures) and was removed. Result: 91 of 91 mutants caught; 453 tests pass.
+- Low: the live page address is at the top of the README and on the page; the README's outage claim now says exactly
+  what an outage can and cannot do (an AI-model outage for a whole hearing window ends in the split; verified cases are
+  never set aside); a fifth blockchain gateway was added, because publicnode answers "403" rather than "no such record"
+  for records it does not know and 1rpc sometimes answers "410"; `tools/redact_examples.py` now says plainly that its
+  commitments are unsalted (they remove links, they do not stop matching by hashing Studio's public list), and that the
+  first public commit a2e7c88 still holds the original references; the page's question column stays readable at
+  390 px; the live box says "there is no case N" for a case that does not exist; the decision text uses plain words,
+  not codes; sellers appear as Seller A and Seller B, with their short ids in fine print; the token-check escrows left
+  open on the earlier contracts are being released (below).
+- The GitHub repository description and homepage could not be changed from this workspace (the proxy refuses
+  repository settings writes). Text for the owner: description "An appeal court for AI model audits, built by
+  Brilliant Nodes on GenLayer. Independent demo, not endorsed by AntSeed, Internet Court or GenLayer."; homepage
+  https://brilliantnodes.github.io/wrong-model-court/.
+
+### Live on the final contract (20:41 to 22:46)
+
+Contract `0x489D389c18eeD0D7f8095A8C60b0103e552830d0` on GenLayer Studio (deploy tx
+`0x0c6e9b25552da9fa89c2cc9acf21104e87880e7046d8edf0c7fa431b88bf2216`, FINALIZED), code SHA-256
+`a0968e9c0347f504b3ac35fb31d46acbc577da3c0c2297817c06bf792b463d7a`: Studio's deploy record holds exactly the bytes of
+`contracts/wrong_model_court.py`. Record: `examples/live-f4.json` (the runner, `tools/live.py`, can now resume after an
+interruption). Price 5 test GEN, deposit 1 test GEN on every deal.
+
+| case | result | transaction |
+|---|---|---|
+| Borderline DIFF (24 of 120, Seller A), buyer filed | verified `0xfcc0239a5fccf136396d8e92dd59b0141ebfa2b8938d4f75daad0b0fc772cc2b`. First hearing: **INCONCLUSIVE, the escrow split** (2.5 GEN each, the buyer's deposit back). The leader struck only the bismuth question (UNIT_OR_FORMAT; rerun 23 of 119, p 0.0327, one question from the line). Two validators reached INCONCLUSIVE on their own reading and two were idle. Studio's usage record names the leader's model policy gemma-4-31b-it and the two agreeing validators' policies gemini-3.5-flash-lite and gpt-6.1-sol; those two report identical token counts (2,901 in, 510 out), so Studio's routing may have served both from the same model. | `0x55110fbdb007883df66891bec28914b251121aa21d2218e679e8b7fd821c3471` |
+| Clear DIFF (37 of 100, Seller B), seller filed | **UPHELD by code** at verification. Buyer refunded and paid the seller's deposit (withdrew 6 GEN). | `0x3e20655ebc3f30bd37bbff91f274dace9c7dfec871a6f61b5c4df04ffeda4084` |
+| Token-check DIFF (Seller A), buyer filed | **Dismissed** (NE_NOT_QUESTIONS); deposit to the seller; the deal reopened and was released to the seller after its 60 minutes (`0xad7a0a38ae727ff692dd97c028004f0f8d14c1438cc1654339573feb412b6a38`); the seller withdrew 6 GEN. | `0xee496a9a91dc3df34d5fdfd1a76ea46cc3aa2364700c6e78e6e8bc9595d990f8` |
+| Attack: seller cites a Base tx that does not exist | **Dismissed** (NE_RECEIPT: "3 RPCs report no such transaction on Base, none returned it"); deposit to the buyer. | `0x7c6fc3aa3a642c147e12b7b21cf2b1de91e6b6ba0d833bdedbe854da5da04038` |
+| ...then the buyer files the real clear audit | **UPHELD by code**; the buyer withdrew 7 GEN. | `0xf75390647347ad3077f38c2722d29110cb0dc8da81050ccf7c9197116e230448` |
+| Attack: the seller files three such cases to use up the case limit | Each **dismissed** (NE_RECEIPT): `0xf2adc98316af67a0e0f290c5b7808108c56a81ac46c8ccb95d505c1dd23d320e` (20:43), `0x7e1e19198e50543c8ac0165b6d9e99e5e2438a8a7465aa3ba5e10e0ecfc33047` (21:43), `0x6b7c6f1a7a3c980e571dc06e8bf1257704ffcf78a48f3c0bd2a0ced838656e3f` (22:44). A seller refiling straight after the first dismissal was **refused** ("this hour is the buyer's to file in"): `0xaa289a1aa7cfe39f52f7edb668d3518167f9adbeecc6e99505f475444ec39756`. A fourth seller filing was **refused** ("the seller has filed its maximum number of cases for this deal"): `0x4c6115cea2fcb55123ce6484ba6af705aaae1a57fc8cf9c8a9712af76266cf28`. | |
+| ...then the buyer files the real clear audit | **UPHELD by code**; the buyer withdrew 9 GEN (the payment, three seller deposits, its own deposit). | `0xe814b32e1549ba224be2e00cec32478db83b9e44d8fe2be4dac493b6142fa593` |
+| **M1 attack:** the buyer cites a real Base transaction (block 67,385,000; 266 events, a 178 KB receipt) that was not sent to AntSeed's audit contract | **Dismissed at the first check** (NE_NOT_AUDIT_TX: "the transaction was sent to 0xf39fdf817e..., not to AntSeed's audit contract: it is not an AntSeed audit"); the receipt was never fetched; the buyer's deposit went to the seller (the seller withdrew 1 GEN). | `0xace7e41328fb52063a847d8bcf9542f041164085ccfd6d7f12a3e591fbb5fb15` |
+| ...then the buyer files the real clear audit | **UPHELD by code**; the buyer withdrew 6 GEN (the payment and its own second deposit). | `0xf7df8451715d90a340a6025f4258f5156f5bdbf79a49d363e1649564b2a4f600` |
+
+The live M1 transaction is a real one we found by scanning Base blocks for the receipts with the most events; it is not
+over 4 MB (we found none that large, and did not create one). The court dismissed it from the transaction's header
+alone, before any receipt was read, so its size made no difference; the over-4 MB case is covered by
+`tests/direct/test_audit3.py`.
+
+The Internet Court view reads `escalate` (score 50, the split already executed) for the borderline case, `revoke`
+(score 0) for the clear case and the three attack deals, and `continue` (score 50) for the dismissed token-check case.
+After the run the contract's totals read: 6 deals, 11 cases, 41 test GEN paid in and 41 withdrawn, 0 held, 0
+credited.
+
+### Earlier escrows released
+
+The token-check deals on the three previous contracts each still held 5 test GEN after the deal reopened. Each is
+released to its seller once its release time passes, and the seller withdraws: f1 (`0x68ea5832…`) released
+`0x93ea900e6b1b62462bba029688d7a6f47d156c9aa0728c53f4766caf356bf068`, withdrawn
+`0x67007ba5a235c74738d87eb83dead076419b69d0874c4edf38ead4a7d8a36463` (that contract now holds 0). f2 (`0x7Adc7ba1…`, deal 3) and f3 (`0x56382Df9…`, deal 2) cannot be
+released before their release times, 8 Dec 06:20 and 06:38 UTC; until then each holds its 5 test GEN. Anyone may call
+`release` on them after those times (`python tools/court.py release --contract <addr> --deal <id>`).
+
+## Where things stand (22:50)
+
+- 453 direct-mode tests pass; 91 of 91 mutants caught (`examples/mutation-result.txt`).
+- Live page: https://brilliantnodes.github.io/wrong-model-court/ (GitHub Pages from `docs/`), with a "read a case live"
+  box that reads any case on the final contract from Studio in the browser.
 - Not done: Bradbury testnet.

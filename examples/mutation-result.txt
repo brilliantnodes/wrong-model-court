@@ -1,5 +1,3 @@
-tools/mutate.py on contracts/wrong_model_court.py (code SHA-256 3f7c17207965d55fb6a19dbf91c3f4f6d9947e19f052122af3402e4aa5abddac), 07 Dec 2026 06:53 UTC, genlayer-test 0.29.2
-35 mutants kept from the first audit round (one retired with the endorsement rule) and 35 new ones for the second audit: its findings, and the auditor's 18 extra mutants (A6 and A7 now as "endorsement restored" mutants, since that rule was removed)
 caught  alpha comparison
 caught  margin dropped
 caught  baseline kept on strike
@@ -57,7 +55,6 @@ caught  case cap off by one (auditor A12)
 caught  filings not counted
 caught  outage penalised (N3)
 caught  no attempt counts as an outage
-caught  model failure counted as an outage
 caught  adjourned bond to the other side
 caught  adjournment gives the buyer no time
 caught  hear without verification
@@ -70,4 +67,26 @@ caught  bond to winner swapped
 caught  split rounding
 caught  buyer may file late
 caught  withdraw not zeroed
-70 of 70 mutants caught
+caught  adjourned case gives its filing slot back (audit 3)
+caught  no-such-receipt needs three RPCs (audit 3)
+caught  adjournment may shorten the release window (audit 3)
+caught  seller dismissal may shorten the release window (audit 3)
+caught  transaction check skipped (M1)
+caught  destination not checked (M1)
+caught  one RPC decides the destination (M1)
+caught  no-such-transaction not refused at the transaction check (M1)
+caught  no-such-transaction needs three RPCs (M1)
+caught  lagging pair outvotes the transaction (M1)
+caught  oversized transaction answer read (M1)
+caught  epoch checked only after the files (M1)
+caught  model checked only after the files (M1)
+caught  keccak padding wrong (M1)
+caught  adjournments unlimited (M1)
+caught  one adjournment shared by both sides (M1)
+caught  adjournment not counted (M1)
+caught  seller may file in the buyer's hour (M1)
+caught  no buyer's hour after an adjournment (M1)
+caught  no buyer's hour after a seller dismissal (M1)
+caught  IC: dismissal shows the raw code (L5)
+caught  verified case adjourned again (L2)
+91 of 91 mutants caught

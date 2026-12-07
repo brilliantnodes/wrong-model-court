@@ -26,8 +26,9 @@ file_case(deal, cid, base_tx, mirror)                                payable   b
                                                                                at most 3 cases per side per deal
 verify(case)          evidence and eligibility, by code, strict agreement, no model
 hear(case)            the jury: FAIR or UNFAIR per disputed question, then the auditor's test again
-expire(case)          after a window: only outages on record -> adjourned (bond back);
-                      otherwise unverified -> dismissed (bond to the other side); verified but no ruling -> split
+expire(case)          after a window: unverified with only outages on record -> adjourned (bond back), once per
+                      side per deal; otherwise unverified -> dismissed (bond to the other side);
+                      verified but no ruling, for any reason -> split
 release / refund / withdraw / internet_court_summary(case)
 ```
 
@@ -37,14 +38,30 @@ AntSeed record the DIFF (read from the same Base receipt, section 2), not the ea
 
 ## 2. Evidence path (fetched by every validator, all hash-checked)
 
-1. **Base receipt.** `eth_getTransactionReceipt(base_tx)` by public JSON-RPC. **All four** RPCs (`mainnet.base.org`,
-   `1rpc.io/base`, `base.drpc.org`, `base-rpc.publicnode.com`) are asked, so the answer never depends on which answer
-   first. The parsed anchor that **two return identically** wins (two different anchors that both reach two: no
+0. **The cited transaction itself, first.** `eth_getTransactionByHash(base_tx)` from every RPC. Base caps a
+   transaction at 128 KB, so this answer is small whatever the transaction did (answers over 1 MB are ignored). Two RPCs
+   must agree on where it was sent. If that is not AntseedKbfAudits, the case is NE_NOT_AUDIT_TX (dismissed, bond to
+   the other side) and **no receipt or file is fetched**. Two "no such transaction" answers with none returning it give
+   NE_RECEIPT. Why (third audit, M1): a receipt over 4 MB used to be skipped by every RPC, so a filer could cite a
+   real but huge transaction (about 12,500 empty events, under a dollar of Base gas), have every check fail as "could
+   not fetch", and get the case set aside with the bond back instead of dismissed. A transaction sent to the audit
+   contract either reverts (no events, a small receipt, NE_RECEIPT "the transaction failed") or is a real audit
+   (receipts of 5-8 KB). Stated assumption: auditors send audits straight to the audit contract, as all three real
+   audits here do (checked on Base); an audit relayed through another contract would be dismissed.
+1. **Base receipt.** `eth_getTransactionReceipt(base_tx)` by public JSON-RPC. **All five** RPCs (`mainnet.base.org`,
+   `1rpc.io/base`, `base.drpc.org`, `base-rpc.publicnode.com`, `gateway.tenderly.co/public/base`) are asked, so the
+   answer never depends on which answer first. Measured from a browser on 8 Dec 2026: for a transaction it does not
+   know, publicnode answers HTTP 403 ("archive requests require a personal token") instead of `null`, and 1rpc
+   sometimes answers HTTP 410; the other three answer `null`. The fifth RPC was added so that "no such transaction"
+   stays provable by two RPCs even when those two do not answer. The parsed anchor that **two return identically** wins (two different anchors that both reach two: no
    answer). NE_RECEIPT ("no such transaction") needs two RPCs saying so **and none returning a receipt** for it, so a
    lagging node or a pruned index cannot outvote one that has the receipt. Anything else is no ruling (F_RECEIPT). Code
    takes the single `ModelAudited` log of `AntseedKbfAudits` (0x86B9...57Ff, topic 0x9a4f8d1e...): evidence hash,
-   IPFS URI, model hash, auditor, epoch. The URI must be `ipfs://<cid>`. The receipt pins the block. Trust assumption,
-   stated: two RPC operators would have to collude to anchor fabricated evidence.
+   IPFS URI, model hash, auditor, epoch. The URI must be `ipfs://<cid>`. The receipt pins the block. **Before any file
+   is fetched**, the event's epoch must be the deal's (else NE_EPOCH) and its model hash must be keccak-256 of the
+   deal's model name (else NE_TARGET; keccak is implemented in the contract in pure Python and tested against the three
+   real events). So a real audit of another epoch or model whose files are no longer served is dismissed, not taken for
+   an outage. Trust assumption, stated: two RPC operators would have to collude to anchor fabricated evidence.
    **AntSeed's recorded verdict.** The same receipt holds one `ServiceAudited` log per seller (topic 0xed2e65d3...: agent
    id, service hash, auditor; verdict, report round, reports so far, reports required). AntSeed's KBF contract records a
    verdict into `AntseedVerificationResults` once `reports` reaches `required` (2 for DIFF). After the summary is
@@ -74,9 +91,10 @@ against the evidence, and only the 8-character short id appears in results.
 
 | code | meaning |
 |---|---|
-| NE_RECEIPT, NE_NO_AUDIT_EVENT, NE_CID | no such transaction (two RPCs), no single ModelAudited event, or another CID |
+| NE_RECEIPT, NE_NOT_AUDIT_TX | no such transaction (two RPCs; or it failed, or was never mined), or a transaction not sent to AntSeed's audit contract |
+| NE_NO_AUDIT_EVENT, NE_CID | no single ModelAudited event, or another CID |
 | NE_SUMMARY, NE_SELLER_FILE | the files do not hold together (wrong kind, model hash, path) |
-| NE_NO_SELLER, NE_TARGET, NE_EPOCH | the audit has no result for the deal's seller, model or epoch (no "any epoch") |
+| NE_NO_SELLER, NE_TARGET, NE_EPOCH | the audit has no result for the deal's seller, model or epoch (no "any epoch"); model and epoch are checked on the Base event before any file |
 | NE_NOT_DIFF | the verdict is SAME or UNDETERMINED: nothing to appeal |
 | NE_NOT_RECORDED | the cited transaction's report for this seller is not a DIFF that AntSeed recorded (for example the first of the two auditor reports AntSeed needs) |
 | NE_NOT_QUESTIONS | the DIFF was raised by a token or echo check (alone or with the questions): no answers to re-grade |
@@ -109,11 +127,27 @@ return exactly the same decision, anchor and facts. Results:
 * NOT_ELIGIBLE: the case is dismissed (bond to the other side, the deal reopens);
 * no ruling (a fetch failed): the case stays open and the window is extended by 30 minutes, at most four times.
 
-**After a window** (`expire`, anyone may call): if every recorded attempt in that window failed only to fetch the
-evidence (F_* codes: an RPC or gateway outage), the case is **adjourned**: the filer's bond is returned, the deal
-reopens and the buyer gets at least 60 more minutes to file (again). An outage is nobody's fault, so it neither
-penalises the filer nor decides the case. Otherwise an unverified case is dismissed (bond to the other side; this
-includes a case nobody tried to verify) and a verified case with no jury ruling splits.
+**After a window** (`expire`, anyone may call):
+
+* an **unverified** case where every recorded verification attempt failed only to fetch the evidence (F_* codes: an
+  RPC or gateway outage) is **adjourned**: the filer's bond is returned, the deal reopens, and the next 60 minutes are
+  the buyer's (the release time moves to at least then, and the seller cannot file inside that hour). Each side gets
+  **one** adjournment per deal; an adjourned case still uses one of its side's three filings;
+* any other unverified case is dismissed (bond to the other side). That includes a case nobody tried to verify, and a
+  second outage-only case from a side that has used its adjournment;
+* a **verified** case with no jury ruling splits, whatever the reason: the jury disagreed, or a model or gateway outage
+  lasted the whole hearing window (each recorded F_* hearing extends the window by 30 minutes, at most four times).
+  Verified cases are never adjourned. Before the third audit they could be, and then one recorded fetch failure plus
+  hearings that ended in disagreement (which leave no record) turned the stated split into an adjournment.
+
+Why one adjournment per side (third audit, M1). With the transaction check (section 2), a fake citation is dismissed at
+its first check. What is left is a genuine outage, or a real audit for the deal's own epoch and model whose files no
+gateway serves any more. Neither is the filer's fault the first time, but unlimited free adjournments let a buyer hold
+the seller's payment for 717 minutes at no cost (three filings, each started in the last minute, each extended four
+times). Now, measured in `tests/direct/test_audit3.py`: one free adjournment, then the second case costs its bond, and
+the buyer cannot file a third because its time has passed. The payment is held 418 minutes at most, 239 of them free.
+The seller's matching game (refiling the moment its case is adjourned, so the buyer's extra hour passes while the deal
+is disputed) is closed by the buyer's hour.
 
 **Hearing** (`hear`, anyone may call within the hearing window):
 
@@ -191,8 +225,8 @@ used the validators' own per-question readings instead: the same check, one mode
 | REFUNDED | ruling UPHELD (or `refund` by the seller): buyer paid |
 | PAID | ruling OVERTURNED: seller paid |
 | SPLIT | ruling INCONCLUSIVE, or a verified case with no jury ruling in the window: half each (odd wei to the buyer) |
-| back to OPEN | case dismissed (NOT_ELIGIBLE, or never verified): the bond goes to the other side; after a seller's dismissed case the buyer has at least 60 more minutes to file |
-| back to OPEN | case adjourned (every recorded attempt failed to fetch: an outage): the bond goes back to the filer; the buyer has at least 60 more minutes to file |
+| back to OPEN | case dismissed (NOT_ELIGIBLE, or never verified): the bond goes to the other side; after a seller's dismissed case the next 60 minutes are the buyer's (the seller cannot file in them) |
+| back to OPEN | case adjourned (unverified, every recorded attempt failed to fetch: an outage; once per side per deal): the bond goes back to the filer; the next 60 minutes are the buyer's |
 
 **A case that can never be heard can never split.** A case citing a transaction that does not exist is dismissed at
 verification (two RPCs report it missing, none returns it); a case nobody verifies is dismissed by `expire`; in both the
@@ -221,9 +255,12 @@ while a case is open. Money invariant (tested after every call): paid in = held 
 * It does not re-ask the seller (that needs a wallet and payment on AntSeed). It re-grades the recorded evidence.
 * The seller never signs the deal terms and the seller address is not tied to the AntSeed peer id: it is a demo escrow.
 * Gateways are trusted for availability only; RPCs for availability and, two at a time, for the anchor. One RPC that
-  falsely returns a receipt for a non-existent transaction blocks NE_RECEIPT (F_RECEIPT instead), so a bogus case is
-  adjourned (bond back) rather than dismissed (bond lost): a stated trade-off for never letting a lagging RPC dismiss a
-  real audit. It cannot make a bogus case win.
+  falsely returns a transaction for a non-existent hash blocks NE_RECEIPT (F_RECEIPT instead), so a bogus case is
+  adjourned (bond back, once per side) rather than dismissed (bond lost): a stated trade-off for never letting a
+  lagging RPC dismiss a real audit. It cannot make a bogus case win.
+* A real audit for the deal's own epoch and model whose files no gateway serves is treated as an outage: one free
+  adjournment per side, then dismissals. We chose this over dismissing at once because a temporary IPFS outage looks
+  exactly the same.
 * Studio validators are a test network.
 
 ## 9. Tests and evidence
@@ -235,7 +272,9 @@ while a case is open. Money invariant (tested after every call): paid in = held 
   a SAME. Statistics against exact fractions; calibration counts derived from raw outcomes against the auditor's
   records; Clopper-Pearson against the auditor's p0; the shortcut against brute force; the two-RPC quorum; receipt
   traps; path traversal; tampered evidence; the rulings parser; margin properties; the full case lifecycle including the
-  free-split and window-burning attacks from the first audit; the second audit's attacks (three bogus seller cases,
+  free-split and window-burning attacks from the first audit; the third audit's attacks (an oversized non-audit
+  transaction, the 717-minute stall, the seller's refiling into the buyer's hour, a dead-file audit of another epoch,
+  one outage hearing turning a split into an adjournment) and its four kill tests; the second audit's attacks (three bogus seller cases,
   a cautious lead juror, outages that cost an honest filer, RPC order, a wrong publication.json) reproduced and now
   failing; AntSeed's recorded verdict; lying gateways; consensus with lying, malformed and disagreeing leaders; prompt
   injection in seller lines; the README's offline command.

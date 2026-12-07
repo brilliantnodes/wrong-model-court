@@ -7,9 +7,15 @@ Some early test-network runs (fetch probes, the evidence mirror, contract versio
 stored copies of the public AntSeed evidence on GenLayer Studio, including full seller peer ids and, in one case, a
 node IP address. Those Studio records cannot be deleted. So that this repository does not point to them, every Studio
 transaction hash and every Studio address (contract, account, validator) in the named files is replaced by
-"sha256:" + SHA-256 of its lower-case text. Anyone who holds the original value can check it against the commitment;
-nobody can look the record up from it. Public Base values (AntSeed's contracts, the auditors, the audit transactions)
-and everything else (results, counts, hashes of evidence) are kept as they were.
+"sha256:" + SHA-256 of its lower-case text. Anyone who holds the original value can check it against the commitment.
+
+What this does and does not hide, stated plainly: the hashes are NOT salted. A commitment cannot be pasted into the
+Studio explorer, but anyone who lists Studio's public transactions and contracts and hashes each one can match it and
+find the record. So this removes the repository's direct links to those records; it does not make them unfindable.
+(A salted hash would hide them only until the salt is published, and then only those holding the salt could verify.)
+The first public commit of this repository (a2e7c88) still contains the original, unredacted references: the history
+was not rewritten. Public Base values (AntSeed's contracts, the auditors, the audit transactions) and everything else
+(results, counts, hashes of evidence) are kept as they were.
 """
 import hashlib
 import json
@@ -26,7 +32,8 @@ ADDR = re.compile(r"0x[0-9a-fA-F]{40}(?![0-9a-fA-F])")
 TX = re.compile(r"0x[0-9a-fA-F]{64}(?![0-9a-fA-F])")
 NOTE = ("Studio references redacted (tools/redact_examples.py): the public Studio records of this early run hold copies "
         "of the public evidence, including full seller ids, so every Studio transaction hash and address here is replaced "
-        "by sha256 of its lower-case text. Results and counts are unchanged.")
+        "by sha256 of its lower-case text (unsalted: this removes direct links, it does not stop matching by hashing Studio's "
+        "public transaction list). Results and counts are unchanged.")
 
 
 def commit(v: str) -> str:

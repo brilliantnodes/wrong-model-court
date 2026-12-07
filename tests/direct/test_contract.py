@@ -1,6 +1,7 @@
 """The contract in genlayer-test direct mode: the demonstration escrow, filing, verification, hearings on real (redacted)
 AntSeed evidence with gateways and Base mocked, payouts, the hearing window, dismissals and withdrawals. The money
 invariant (paid in = held + credited + withdrawn) is checked after every call."""
+import hashlib
 import json
 
 import pytest
@@ -260,6 +261,7 @@ def test_max_cases_per_side(env):
     for _ in range(3):
         file_case(env, case=GEM, who="seller")
         verify(env, int(env.c.totals()["cases"]) - 1, case=GEM)
+        at(env, 60)  # after each dismissed seller case the next hour is the buyer's
     env.vm.sender, env.vm.value = env.acc["seller"], BOND
     with env.vm.expect_revert("seller has filed its maximum number of cases"):
         env.c.file_case(0, GEM_CID, GEM.tx, "")
@@ -275,6 +277,7 @@ def test_seller_cannot_lock_the_buyer_out_with_three_bogus_cases(env):
     for i in range(3):
         call(env, "file_case", 0, GPT_CID, BOGUS_TX, "", who="seller", value=BOND)
         assert verify(env, i, case=GPT, receipt=NULL_RECEIPT)["code"] == "NE_RECEIPT"
+        at(env, 60)  # after each dismissed seller case the next hour is the buyer's
     env.vm.sender, env.vm.value = env.acc["seller"], BOND
     with env.vm.expect_revert("seller has filed its maximum number of cases"):
         env.c.file_case(0, GPT_CID, BOGUS_TX, "")
@@ -294,6 +297,8 @@ def test_three_bogus_seller_cases_at_the_minimum_bond_still_leave_the_buyer_a_fi
     for i in range(3):
         call(env, "file_case", 0, GPT_CID, BOGUS_TX, "", who="seller", value=bond)
         verify(env, i, case=GPT, receipt=NULL_RECEIPT)
+        if i < 2:
+            at(env, 60)  # the seller refiles as soon as the buyer's hour is over
     d = env.c.get_deal(0)
     assert d["state"] == "OPEN" and d["release_at"] >= env.c.get_case(2)["closed_at"] + 60
     with env.vm.expect_revert("release time has not come"):
@@ -334,12 +339,30 @@ def test_case_whose_receipt_names_another_cid(env):
 
 
 def test_summary_with_the_wrong_model_hash_is_not_eligible(env):
-    """M5: the summary must be this audit's (its modelHash equals the on-chain event's)."""
+    """M5: the summary must be this audit's (its modelHash equals the on-chain event's). Here the on-chain event is
+    for the deal's model and anchors the summary's bytes, but the summary names another model hash."""
+    open_deal(env)
+    file_case(env)
+    summ = json.loads(DS.files[DS.summary_path])
+    summ["modelHash"] = "0x" + "77" * 32
+    body = json.dumps(summ).encode()
+    files = dict(DS.files)
+    files[DS.summary_path] = body
+    j = json.loads(DS.receipt)
+    lg = j["result"]["logs"][0]
+    lg["data"] = "0x" + hashlib.sha256(body).hexdigest() + lg["data"][66:]
+    assert verify(env, receipt=json.dumps(j).encode(), files=files)["code"] == "NE_SUMMARY"
+
+
+def test_audit_for_another_model_on_base_is_refused_before_any_file(env):
+    """The on-chain event's model hash (keccak-256 of the service name) must be the deal's model before any file is
+    fetched: here no gateway serves anything, and the case is still not eligible (not an outage)."""
     open_deal(env)
     file_case(env)
     j = json.loads(DS.receipt)
     j["result"]["logs"][0]["topics"][1] = "0x" + "77" * 32
-    assert verify(env, receipt=json.dumps(j).encode())["code"] == "NE_SUMMARY"
+    r = verify(env, receipt=json.dumps(j).encode(), files={})
+    assert r["code"] == "NE_TARGET" and "another model" in r["detail"]
 
 
 # ------------------------------------------------------------------ C1: a case that can never be heard is never a split
@@ -431,9 +454,10 @@ def test_outage_mixed_with_a_real_answer_is_not_an_adjournment(env):
     assert call(env, "expire", 0)["outcome"] == "INCONCLUSIVE"
 
 
-def test_hearing_stopped_only_by_outages_is_adjourned_not_split(env):
-    """N3 in the hearing window: verified evidence, but every recorded hearing failed to fetch: adjourned (bond back,
-    the deal reopens, the buyer may refile), not split."""
+def test_hearing_stopped_only_by_outages_splits_after_the_window(env):
+    """Third audit L2: adjournment is only for cases whose records were never checked. Once verified, a hearing window
+    with no ruling ends in the split whatever the reason (here two gateway or RPC outages, each extending the window):
+    one recorded outage can no longer turn a disagreeing jury into a fresh start."""
     open_deal(env)
     file_case(env)
     serve(env, DS)
@@ -443,8 +467,8 @@ def test_hearing_stopped_only_by_outages_is_adjourned_not_split(env):
         assert call(env, "hear", 0)["code"] == "F_RECEIPT"
     at(env, 60 + 2 * 30)
     r = call(env, "expire", 0)
-    assert r["outcome"] == "ADJOURNED" and env.c.get_deal(0)["state"] == "OPEN"
-    assert env.c.credit_of(env.hex["buyer"]) == str(BOND) and env.c.credit_of(env.hex["seller"]) == "0"
+    assert r["outcome"] == "INCONCLUSIVE" and env.c.get_deal(0)["state"] == "SPLIT"
+    assert env.c.credit_of(env.hex["buyer"]) == str(PRICE // 2 + BOND) and env.c.credit_of(env.hex["seller"]) == str(PRICE // 2)
 
 
 def test_wrong_publication_from_one_gateway_does_not_stop_an_honest_filer(env):

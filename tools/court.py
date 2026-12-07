@@ -62,9 +62,15 @@ def online():
 
 
 def offline(E, root: Path, tx: str):
-    """Fetchers over a local copy: every RPC answers with base/receipt-<tx>.json, every gateway with <cid>/<path>."""
+    """Fetchers over a local copy: every RPC answers with base/receipt-<tx>.json (and, asked for the transaction itself,
+    with its hash, sender, recipient and block taken from that receipt), every gateway with <cid>/<path>."""
     def post(url, body):
-        return 200, (root / "base" / f"receipt-{tx}.json").read_bytes()
+        raw = (root / "base" / f"receipt-{tx}.json").read_bytes()
+        if json.loads(body).get("method") == "eth_getTransactionByHash":
+            r = json.loads(raw)["result"]
+            return 200, json.dumps({"jsonrpc": "2.0", "id": 1, "result": {k2: r.get(k1) for k1, k2 in (
+                ("transactionHash", "hash"), ("from", "from"), ("to", "to"), ("blockNumber", "blockNumber"))}}).encode()
+        return 200, raw
 
     def get(url):
         for g in E.GATEWAYS:

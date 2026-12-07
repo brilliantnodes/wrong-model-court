@@ -37,8 +37,11 @@ DEPLOY = datetime(2026, 12, 7, 8, 0, tzinfo=timezone.utc)
 G = 10**18
 PRICE = 5 * G
 BOND = 1 * G
-RPCS = ("https://mainnet.base.org", "https://1rpc.io/base", "https://base.drpc.org", "https://base-rpc.publicnode.com")
+RPCS = ("https://mainnet.base.org", "https://1rpc.io/base", "https://base.drpc.org", "https://base-rpc.publicnode.com",
+        "https://gateway.tenderly.co/public/base")
 NULL_RECEIPT = b'{"jsonrpc":"2.0","id":1,"result":null}'
+NULL_TX = NULL_RECEIPT  # eth_getTransactionByHash for an unknown transaction answers the same way
+KBF = "0x86b92dc48ef7c5a12de6e44409e83c8ef36657ff"
 BOGUS_TX = "0x" + "ab" * 32
 
 
@@ -209,15 +212,43 @@ def call(e, fn, *args, who="keeper", value=0):
     return out
 
 
-def serve(e, case: Case = DS, model=None, files=None, receipt=None, receipt_status=200, gateway=PINATA, extra=(), rpcs=None):
+def tx_answer(ans, to=None):
+    """The eth_getTransactionByHash answer an RPC gives alongside the receipt answer `ans` ((status, body) or None):
+    built from the receipt (hash, from, to, block; `to` overrides; a receipt without "to" counts as sent to the audit
+    contract). Errors and "no such transaction" pass through unchanged."""
+    if ans is None:
+        return None
+    status, body = ans
+    try:
+        j = json.loads(body)
+        r = j["result"]
+    except Exception:
+        return ans
+    if not isinstance(r, dict):
+        return ans
+    tx = {"hash": r.get("transactionHash"), "from": r.get("from", "0x" + "00" * 20), "to": to or r.get("to", KBF),
+          "blockNumber": r.get("blockNumber"), "input": "0x"}
+    return status, json.dumps({"jsonrpc": "2.0", "id": j.get("id", 1), "result": tx}).encode()
+
+
+def mock_rpc(e, url, method, ans):
+    e.vm.mock_web("^" + url.replace(".", r"\.") + "#" + method + "$", {"method": "POST", "status": ans[0], "body": ans[1]})
+
+
+def serve(e, case: Case = DS, model=None, files=None, receipt=None, receipt_status=200, gateway=PINATA, extra=(), rpcs=None,
+          txs=None):
     """Mock the world: every Base RPC answers with the case's receipt (or `rpcs`: one (status, body) per RPC, None for
-    no answer), `gateway` serves the CID's files, the model answers `model` (a dict, a raw string, or None)."""
+    no answer) and with the matching transaction (or `txs`, the same way), `gateway` serves the CID's files, the model
+    answers `model` (a dict, a raw string, or None)."""
     e.vm.clear_mocks()
     rc = case.receipt if receipt is None else receipt
     answers = rpcs if rpcs is not None else [(receipt_status, rc)] * len(RPCS)
-    for url, ans in zip(RPCS, answers):
+    tx_answers = txs if txs is not None else [tx_answer(a) for a in answers]
+    for url, ans, txa in zip(RPCS, answers, tx_answers):
         if ans is not None:
-            e.vm.mock_web("^" + url.replace(".", r"\.") + "$", {"method": "POST", "status": ans[0], "body": ans[1]})
+            mock_rpc(e, url, "eth_getTransactionReceipt", ans)
+        if txa is not None:
+            mock_rpc(e, url, "eth_getTransactionByHash", txa)
     fs = case.files if files is None else files
     for path, body in fs.items():
         if body is None:

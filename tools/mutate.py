@@ -2,6 +2,10 @@
 """A small mutation check: each mutant changes one rule of the contract; the direct-mode tests must fail for every one.
 
     python tools/mutate.py          (in the venv from requirements-dev.txt)
+
+Removed after the third audit as equivalent (no test can tell it apart): "model failure counted as an outage". Only an
+unverified case can be adjourned now, and a verification attempt with no ruling is always a fetch failure (F_*), so
+dropping the F_ condition changes nothing.
 """
 import os
 import subprocess
@@ -54,7 +58,7 @@ MUTANTS = [
     ("NOT_ELIGIBLE passes through a hearing (auditor A16)", "        return r if r[\"decision\"] == \"NO_RULING\" else no_ruling(\"F_RECHECK\"", "        return r if True else no_ruling(\"F_RECHECK\""),
     ("IC: OVERTURNED reads revoke (auditor A13)", "decision, score, why = \"continue\", 100, \"With unfair", "decision, score, why = \"revoke\", 100, \"With unfair"),
     ("IC: INCONCLUSIVE reads continue (auditor A14)", "decision, score, why = \"escalate\", 50,", "decision, score, why = \"continue\", 50,"),
-    ("IC: dismissal scored by role (N9)", "decision, score, why = \"continue\", 50, \"Case dismissed (", "decision, score, why = \"continue\", 100 if case.get(\"role\") == \"BUYER\" else 0, \"Case dismissed ("),
+    ("IC: dismissal scored by role (N9)", "decision, score, why = \"continue\", 50, \"Case dismissed: ", "decision, score, why = \"continue\", 100 if case.get(\"role\") == \"BUYER\" else 0, \"Case dismissed: "),
     ("IC: mandate id per deal (N9)", "\"mandateId\": mandate_id(deal.get(\"model\"), deal.get(\"epoch\"), deal.get(\"peer_sha256\", \"\"))", "\"mandateId\": f\"wmc-deal-{deal.get('id')}\""),
     ("leader numbers not checked", "    return canon(r) == canon(leader[\"rerun\"]) and", "    return True or"),
     ("shortcut may go to a model", "    if shortcut_upheld(ev):\n        return False  # code upholds", "    if False:\n        return False  # code upholds"),
@@ -71,9 +75,8 @@ MUTANTS = [
     ("case cap counts both sides (N1)", "if int(d[\"filed\"][role]) >= MAX_CASES_PER_SIDE:", "if len(d[\"cases\"]) >= MAX_CASES_PER_SIDE:"),
     ("case cap off by one (auditor A12)", "if int(d[\"filed\"][role]) >= MAX_CASES_PER_SIDE:", "if int(d[\"filed\"][role]) > MAX_CASES_PER_SIDE:"),
     ("filings not counted", "        d[\"filed\"][role] = int(d[\"filed\"][role]) + 1\n", ""),
-    ("outage penalised (N3)", "        if tried and all(h.get(\"decision\") == \"NO_RULING\"", "        if False and all(h.get(\"decision\") == \"NO_RULING\""),
-    ("no attempt counts as an outage", "        if tried and all(h.get(\"decision\") == \"NO_RULING\"", "        if all(h.get(\"decision\") == \"NO_RULING\""),
-    ("model failure counted as an outage", " and str(h.get(\"code\", \"\")).startswith(\"F_\") for h in tried)", " for h in tried)"),
+    ("outage penalised (N3)", "        outage = bool(tried) and all(", "        outage = False and all("),
+    ("no attempt counts as an outage", "        outage = bool(tried) and all(", "        outage = all("),
     ("adjourned bond to the other side", "        self._credit(c[\"filer\"], int(c[\"bond\"]))\n        c[\"state\"], c[\"outcome\"], c[\"closed_at\"], c[\"bond_to\"] = \"ADJOURNED\"", "        self._credit(d[\"seller\"] if c[\"filer\"] == d[\"buyer\"] else d[\"buyer\"], int(c[\"bond\"]))\n        c[\"state\"], c[\"outcome\"], c[\"closed_at\"], c[\"bond_to\"] = \"ADJOURNED\""),
     ("adjournment gives the buyer no time", "        d[\"release_at\"] = max(d[\"release_at\"], now + REOPEN_MINUTES)\n", "        d[\"release_at\"] = d[\"release_at\"]\n"),
     ("hear without verification", "        if c[\"state\"] != \"VERIFIED\":\n            raise gl.vm.UserError(f\"the case is {c['state']}\" + (", "        if c[\"state\"] not in (\"VERIFIED\", \"FILED\"):\n            raise gl.vm.UserError(f\"the case is {c['state']}\" + ("),
@@ -86,6 +89,31 @@ MUTANTS = [
     ("split rounding", "pay = [(seller, half), (buyer, amount - half)]", "pay = [(seller, amount - half), (buyer, half)]"),
     ("buyer may file late", "if me == d[\"buyer\"] and now >= d[\"release_at\"]:", "if False:"),
     ("withdraw not zeroed", "        self.credits[k] = u256(0)\n", ""),
+    # third audit: M3 survivors (the auditor's kill tests)
+    ("adjourned case gives its filing slot back (audit 3)", "        d[\"adjourned\"][c[\"role\"]] = int(d[\"adjourned\"][c[\"role\"]]) + 1\n", "        d[\"adjourned\"][c[\"role\"]] = int(d[\"adjourned\"][c[\"role\"]]) + 1\n        d[\"filed\"][c[\"role\"]] = int(d[\"filed\"][c[\"role\"]]) - 1\n"),
+    ("no-such-receipt needs three RPCs (audit 3)", "    if missing >= RPC_QUORUM and not seen:", "    if missing >= 3 and not seen:"),
+    ("adjournment may shorten the release window (audit 3)", "        d[\"release_at\"] = max(d[\"release_at\"], now + REOPEN_MINUTES)\n", "        d[\"release_at\"] = now + REOPEN_MINUTES\n"),
+    ("seller dismissal may shorten the release window (audit 3)", "d[\"release_at\"] = max(d[\"release_at\"], now + (REOPEN_MINUTES if c[\"filer\"] == d[\"seller\"] else 0))", "d[\"release_at\"] = (now + REOPEN_MINUTES) if c[\"filer\"] == d[\"seller\"] else max(d[\"release_at\"], now)"),
+    # third audit: M1 (the transaction is checked first; epoch and model before any file; one adjournment per side)
+    ("transaction check skipped (M1)", "    first = audit_tx_check(post, tx)\n    if first is None or first[\"code\"]:\n        return first\n", ""),
+    ("destination not checked (M1)", "    if agreed[0] != KBF_AUDITS:", "    if False:"),
+    ("one RPC decides the destination (M1)", "agreed = sorted(set(t for t in sent_to if sent_to.count(t) >= RPC_QUORUM))", "agreed = sorted(set(t for t in sent_to if sent_to.count(t) >= 1))"),
+    ("no-such-transaction not refused at the transaction check (M1)", "    if absent >= RPC_QUORUM and not sent_to:", "    if False:"),
+    ("no-such-transaction needs three RPCs (M1)", "    if absent >= RPC_QUORUM and not sent_to:", "    if absent >= 3 and not sent_to:"),
+    ("lagging pair outvotes the transaction (M1)", "    if absent >= RPC_QUORUM and not sent_to:", "    if absent >= RPC_QUORUM:"),
+    ("oversized transaction answer read (M1)", "        if int(status) != 200 or len(raw) > MAX_TX_ANSWER:", "        if int(status) != 200:"),
+    ("epoch checked only after the files (M1)", "    if rc[\"epoch\"] != epoch:\n        return {\"result\": not_eligible(\"NE_EPOCH\"", "    if False:\n        return {\"result\": not_eligible(\"NE_EPOCH\""),
+    ("model checked only after the files (M1)", "    if rc[\"model_hash\"] != keccak256_hex(", "    if False and rc[\"model_hash\"] != keccak256_hex("),
+    ("keccak padding wrong (M1)", "    msg[-1] |= 0x80", "    msg[-1] |= 0x00"),
+    ("adjournments unlimited (M1)", "        spare = int(d[\"adjourned\"][c[\"role\"]]) < MAX_ADJOURNMENTS_PER_SIDE", "        spare = True"),
+    ("one adjournment shared by both sides (M1)", "        spare = int(d[\"adjourned\"][c[\"role\"]]) < MAX_ADJOURNMENTS_PER_SIDE", "        spare = int(d[\"adjourned\"][\"BUYER\"]) + int(d[\"adjourned\"][\"SELLER\"]) < MAX_ADJOURNMENTS_PER_SIDE"),
+    ("adjournment not counted (M1)", "        d[\"adjourned\"][c[\"role\"]] = int(d[\"adjourned\"][c[\"role\"]]) + 1\n", ""),
+    ("seller may file in the buyer's hour (M1)", "        if role == \"SELLER\" and now < int(d[\"buyer_turn_until\"]):", "        if False:"),
+    ("no buyer's hour after an adjournment (M1)", "        d[\"buyer_turn_until\"] = now + REOPEN_MINUTES\n", ""),
+    ("no buyer's hour after a seller dismissal (M1)", "            d[\"buyer_turn_until\"] = now + REOPEN_MINUTES  # the seller cannot refile into the buyer's hour\n", ""),
+    ("IC: dismissal shows the raw code (L5)", "DISMISSED_WORDS.get(str(outcome), \"the records did not check out\")", "str(outcome)"),
+    # third audit: L2 (a verified case is never adjourned)
+    ("verified case adjourned again (L2)", "        if c[\"state\"] == \"FILED\" and outage and spare:", "        if outage and spare:"),
 ]
 
 
