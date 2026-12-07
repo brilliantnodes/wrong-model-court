@@ -22,27 +22,39 @@ fallback):
 
 ```
 open_deal(seller, peer_sha256, model, epoch, release_minutes, bond)  payable   buyer escrows the price
-file_case(deal, cid, base_tx, mirror)                                payable   buyer (refund) or seller (clear); posts the bond
+file_case(deal, cid, base_tx, mirror)                                payable   buyer (refund) or seller (clear); posts the bond;
+                                                                               at most 3 cases per side per deal
 verify(case)          evidence and eligibility, by code, strict agreement, no model
 hear(case)            the jury: FAIR or UNFAIR per disputed question, then the auditor's test again
-expire(case)          after a window: unverified -> dismissed; verified but no ruling -> split
+expire(case)          after a window: only outages on record -> adjourned (bond back);
+                      otherwise unverified -> dismissed (bond to the other side); verified but no ruling -> split
 release / refund / withdraw / internet_court_summary(case)
 ```
 
 The court never decides which model a seller runs. It decides whether the auditor's own evidence, with unfair
-questions struck out, still supports the DIFF under the auditor's own test. It reviews one auditor's published audit,
-not AntSeed's combined recorded status (section 8).
+questions struck out, still supports the DIFF under the auditor's own test. It re-grades the audit whose report made
+AntSeed record the DIFF (read from the same Base receipt, section 2), not the earlier auditor's evidence (section 8).
 
 ## 2. Evidence path (fetched by every validator, all hash-checked)
 
-1. **Base receipt.** `eth_getTransactionReceipt(base_tx)` by public JSON-RPC. The RPCs (`mainnet.base.org`,
-   `1rpc.io/base`, `base.drpc.org`, `base-rpc.publicnode.com`) are asked in order until **two return the same parsed
-   anchor**; two that say there is no such transaction give NE_RECEIPT; anything less is no ruling (F_RECEIPT). Code
+1. **Base receipt.** `eth_getTransactionReceipt(base_tx)` by public JSON-RPC. **All four** RPCs (`mainnet.base.org`,
+   `1rpc.io/base`, `base.drpc.org`, `base-rpc.publicnode.com`) are asked, so the answer never depends on which answer
+   first. The parsed anchor that **two return identically** wins (two different anchors that both reach two: no
+   answer). NE_RECEIPT ("no such transaction") needs two RPCs saying so **and none returning a receipt** for it, so a
+   lagging node or a pruned index cannot outvote one that has the receipt. Anything else is no ruling (F_RECEIPT). Code
    takes the single `ModelAudited` log of `AntseedKbfAudits` (0x86B9...57Ff, topic 0x9a4f8d1e...): evidence hash,
    IPFS URI, model hash, auditor, epoch. The URI must be `ipfs://<cid>`. The receipt pins the block. Trust assumption,
    stated: two RPC operators would have to collude to anchor fabricated evidence.
+   **AntSeed's recorded verdict.** The same receipt holds one `ServiceAudited` log per seller (topic 0xed2e65d3...: agent
+   id, service hash, auditor; verdict, report round, reports so far, reports required). AntSeed's KBF contract records a
+   verdict into `AntseedVerificationResults` once `reports` reaches `required` (2 for DIFF). After the summary is
+   hash-checked, code looks up the seller's agent id and service hash there and requires a log from the same auditor
+   and model with verdict DIFF and `reports >= required`; otherwise NE_NOT_RECORDED. So the cited transaction is the
+   one with which AntSeed recorded the DIFF. Nothing time-dependent is read (the live `serviceStatus` view changes as
+   later audits arrive; the receipt does not). All three real audits used here pass with 2 of 2 reports.
 2. **publication.json** at the CID: only used to find the summary's path. No hash vouches for it, so it must parse as an
-   AntSeed publication; a gateway error page is skipped, never read as evidence.
+   AntSeed publication (a gateway error page is skipped, never read as evidence), and **every gateway's copy is tried**
+   until one names a path whose file has the on-chain hash: one gateway's stale or wrong copy cannot stop a case.
 3. **Audit summary** (about 7 KB): its SHA-256 must equal the on-chain evidence hash and its `modelHash` the event's.
 4. **Seller evidence file** (500 to 700 KB): SHA-256 must equal the summary's `audit.evidenceHash` for this seller. It
    holds the probes (template, tolerance, reference consensus), the match vector, the reference's calibration, the
@@ -66,6 +78,7 @@ against the evidence, and only the 8-character short id appears in results.
 | NE_SUMMARY, NE_SELLER_FILE | the files do not hold together (wrong kind, model hash, path) |
 | NE_NO_SELLER, NE_TARGET, NE_EPOCH | the audit has no result for the deal's seller, model or epoch (no "any epoch") |
 | NE_NOT_DIFF | the verdict is SAME or UNDETERMINED: nothing to appeal |
+| NE_NOT_RECORDED | the cited transaction's report for this seller is not a DIFF that AntSeed recorded (for example the first of the two auditor reports AntSeed needs) |
 | NE_NOT_QUESTIONS | the DIFF was raised by a token or echo check (alone or with the questions): no answers to re-grade |
 | NE_STATS | the seller file and the summary disagree |
 | NE_REPRODUCE | the court cannot reproduce the auditor's binomial test from the evidence (counts, p0, p-value within 1e-9) |
@@ -95,6 +108,12 @@ return exactly the same decision, anchor and facts. Results:
   so verification settles it UPHELD by code, with no model (checked against brute force in the tests);
 * NOT_ELIGIBLE: the case is dismissed (bond to the other side, the deal reopens);
 * no ruling (a fetch failed): the case stays open and the window is extended by 30 minutes, at most four times.
+
+**After a window** (`expire`, anyone may call): if every recorded attempt in that window failed only to fetch the
+evidence (F_* codes: an RPC or gateway outage), the case is **adjourned**: the filer's bond is returned, the deal
+reopens and the buyer gets at least 60 more minutes to file (again). An outage is nobody's fault, so it neither
+penalises the filer nor decides the case. Otherwise an unverified case is dismissed (bond to the other side; this
+includes a case nobody tried to verify) and a verified case with no jury ruling splits.
 
 **Hearing** (`hear`, anyone may call within the hearing window):
 
@@ -132,16 +151,20 @@ facts and shortcut flag. A "could not fetch" leader is accepted only by a valida
 4. **the agreement rule:**
    * **UPHELD or OVERTURNED (all the money to one side):** the validator reaches the same outcome, with a strike count
      within half the number of disputed questions (at least 2);
-   * **INCONCLUSIVE (the split):** the validator's own reading is INCONCLUSIVE too, **or the validator itself struck
-     every question the leader struck** (it endorses each strike with its own reading). A validator that upholds, that
-     kept a question the leader struck, or whose model failed, rejects; the leader rotates;
+   * **INCONCLUSIVE (the split):** the validator's own reading is INCONCLUSIVE too. A validator whose own reading
+     upholds or overturns rejects, whichever questions it struck, and so does one whose model failed; the leader
+     rotates. (An earlier version also accepted a validator that had struck every question the leader struck. The
+     second audit showed that this let a cautious leader that strikes only the bismuth question turn a seller's win
+     into a split: every overturning reading strikes bismuth too. That path is gone.);
    * NOT_ELIGIBLE: same code on the same evidence; NO_RULING: only from a validator that could not rule either.
 5. **A hearing with no consensus changes nothing; after the hearing window anyone calls `expire`, which settles
    INCONCLUSIVE: the escrow splits.**
 
-In plain words: **when the AI jury can't agree, nobody wins outright: the money splits.** One juror alone can no
-longer force the split: each of the leader's strikes must be endorsed by other validators' own readings (or they must
-land on the split themselves).
+In plain words: **when the AI jury can't agree, nobody wins outright: the money splits.** Every outcome, the split
+included, needs validators that reach it with their own reading. One lead juror cannot force a split by striking more
+(validators that uphold reject it) or by striking less (validators that overturn reject it). If no outcome gathers
+enough validators within the hearing window, `expire` splits: then the split comes from the jury's disagreement, not
+from one juror.
 
 Why: models disagree a lot on borderline questions. On Studio, 18 readings of the real borderline case from 9 distinct
 models (gemini-3.5-flash-lite gave 6 of them) struck from 0 to 17 of the 24 questions (examples/jury-j1.json, j2): of
@@ -169,13 +192,17 @@ used the validators' own per-question readings instead: the same check, one mode
 | PAID | ruling OVERTURNED: seller paid |
 | SPLIT | ruling INCONCLUSIVE, or a verified case with no jury ruling in the window: half each (odd wei to the buyer) |
 | back to OPEN | case dismissed (NOT_ELIGIBLE, or never verified): the bond goes to the other side; after a seller's dismissed case the buyer has at least 60 more minutes to file |
+| back to OPEN | case adjourned (every recorded attempt failed to fetch: an outage): the bond goes back to the filer; the buyer has at least 60 more minutes to file |
 
 **A case that can never be heard can never split.** A case citing a transaction that does not exist is dismissed at
-verification (two RPCs report it missing); a case nobody verifies is dismissed by `expire`; in both the filer loses the
-bond to the other side. Neither side can use a bogus case to run out the buyer's window, and the seller cannot release
-while a case is open. Bond on a ruling: returned to the filer when the filer wins or the result is a split; paid to the
-other side when the filer loses. At most 3 cases per deal. No release or refund while a case is open. Money invariant
-(tested after every call): paid in = held + credited + withdrawn.
+verification (two RPCs report it missing, none returns it); a case nobody verifies is dismissed by `expire`; in both the
+filer loses the bond to the other side. **Each side may file at most 3 cases per deal, counted separately**: the second
+audit showed that a shared limit let a seller file three bogus cases (each dismissed in minutes) and then be released
+in full, because the buyer could no longer file. With separate limits the buyer always keeps its own three filings, and
+after each dismissed seller case the buyer has at least 60 more minutes. So neither side can use bogus cases to run out
+the buyer's window or filings, and the seller cannot release while a case is open. Bond on a ruling: returned to the
+filer when the filer wins or the result is a split; paid to the other side when the filer loses. No release or refund
+while a case is open. Money invariant (tested after every call): paid in = held + credited + withdrawn.
 
 ## 8. What it does not do (stated)
 
@@ -183,15 +210,20 @@ other side when the filer loses. At most 3 cases per deal. No release or refund 
   where a buyer's gateway holds a budget, or as public evidence for AntSeed's owner-only status clear.
 * It does not identify models. Passport (GenLayer explorer) says of its own model-family probing: "This is not a proof
   of which model sits behind an endpoint." We agree, and never ask a juror to guess.
-* It reviews one auditor's audit as published. AntSeed records a DIFF only after a second auditor confirms; the court
-  does not read AntSeed's combined recorded status (`AntseedVerificationResults`). The deal's epoch is fixed, so an old
-  DIFF from another epoch cannot be replayed. If several audits exist for the same seller and epoch, each case is judged
-  on the audit it cites.
+* It re-grades one auditor's audit: the one whose report made AntSeed record the DIFF (section 2, read from the
+  receipt's `ServiceAudited` log). It does not re-grade the earlier auditor's evidence, and it does not read the live
+  `AntseedVerificationResults.serviceStatus` (that view moves as later audits arrive; a court decision must not depend
+  on when it is read). The auditor is checked as far as AntSeed checks it: the KBF contract accepts reports only from
+  approved auditors, and the court requires the event's auditor on every log it uses. The deal's epoch is fixed, so an
+  old DIFF from another epoch cannot be replayed.
 * It does not model AntSeed's extension rule (`kbf-extension-v2`). It appeals the test the recorded verdict states; an
   audit whose recorded numbers do not reproduce is NE_REPRODUCE.
 * It does not re-ask the seller (that needs a wallet and payment on AntSeed). It re-grades the recorded evidence.
 * The seller never signs the deal terms and the seller address is not tied to the AntSeed peer id: it is a demo escrow.
-* Gateways are trusted for availability only; RPCs for availability and, two at a time, for the anchor.
+* Gateways are trusted for availability only; RPCs for availability and, two at a time, for the anchor. One RPC that
+  falsely returns a receipt for a non-existent transaction blocks NE_RECEIPT (F_RECEIPT instead), so a bogus case is
+  adjourned (bond back) rather than dismissed (bond lost): a stated trade-off for never letting a lagging RPC dismiss a
+  real audit. It cannot make a bogus case win.
 * Studio validators are a test network.
 
 ## 9. Tests and evidence
@@ -203,8 +235,10 @@ other side when the filer loses. At most 3 cases per deal. No release or refund 
   a SAME. Statistics against exact fractions; calibration counts derived from raw outcomes against the auditor's
   records; Clopper-Pearson against the auditor's p0; the shortcut against brute force; the two-RPC quorum; receipt
   traps; path traversal; tampered evidence; the rulings parser; margin properties; the full case lifecycle including the
-  free-split and window-burning attacks from the audit; lying gateways; consensus with lying, malformed and
-  disagreeing leaders; prompt injection in seller lines.
+  free-split and window-burning attacks from the first audit; the second audit's attacks (three bogus seller cases,
+  a cautious lead juror, outages that cost an honest filer, RPC order, a wrong publication.json) reproduced and now
+  failing; AntSeed's recorded verdict; lying gateways; consensus with lying, malformed and disagreeing leaders; prompt
+  injection in seller lines; the README's offline command.
 * Mutation check (`tools/mutate.py`): every mutant of a rule must fail the tests (`examples/mutation-result.txt`).
 * Live runs on GenLayer Studio: `tools/live.py`, records in `examples/live-*.json`, summary in PROGRESS.md.
 
@@ -212,11 +246,16 @@ other side when the filer loses. At most 3 cases per deal. No release or refund 
 
 * **Internet Court** (internetcourt.org; MIT skill at github.com/internet-court/internet-court-skill). Wrong Model Court
   follows its **Adjudicated** trust level: Guarded (funds in escrow) plus an independent review path that releases or
-  refunds the escrow. The deal stores its terms in that shape (trust level, contested clause, evidence, fallback);
-  `internet_court_summary(case)` returns the decision shape of the skill's GenLayer review interface
-  (`integrations/genlayer-intelligent-contracts`: UPHELD -> revoke, OVERTURNED -> continue, INCONCLUSIVE -> escalate,
-  dismissed -> continue); `tools/court.py bundle` prints a case as that interface's review input; SKILL.md is written
-  as a connector skill for it. AntSeed is a founding Internet Court partner and its own skill is vendored in the
+  refunds the escrow. The deal stores its terms in that shape (trust level, contested clause, evidence, fallback).
+  `internet_court_summary(case)` returns a decision **adapted from** the skill's GenLayer review interface
+  (`integrations/genlayer-intelligent-contracts`): UPHELD -> revoke (score 0), OVERTURNED -> continue (100),
+  INCONCLUSIVE -> escalate (50; the agreed split has already been executed, escalate marks it for any further human or
+  Internet Court review), dismissed or adjourned -> continue (50: no ruling on the merits). Two adaptations, stated: an
+  open case reads `pending` (not one of the five decisions), and the money has already moved when the decision is
+  read. `tools/court.py bundle` prints a case as that interface's review input with every field it lists (mandateId,
+  objective, authoritySummary, prohibitedActions, rubric, reviewWindow, actionReceipts, outputs, costs,
+  priorDecisions); both use one mandate id, `wmc-<model>-epoch-<epoch>-<first 12 hex of the seller fingerprint>`.
+  SKILL.md is written as a connector skill for it. AntSeed is a founding Internet Court partner and its own skill is vendored in the
   Internet Court skill. This is an independent connector, not an official Internet Court deployment.
 * **Passport** (github.com/hossein6191/passport): validators probe an endpoint for model-family claims; inconclusive by
   design. Our court never probes or identifies; it re-grades an auditor's recorded evidence.

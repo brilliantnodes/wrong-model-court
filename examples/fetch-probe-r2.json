@@ -1,4 +1,5 @@
 {
+ "studio_refs": "Studio references redacted (tools/redact_examples.py): the public Studio records of this early run hold copies of the public evidence, including full seller ids, so every Studio transaction hash and address here is replaced by sha256 of its lower-case text. Results and counts are unchanged.",
  "tag": "r2",
  "started": "2026-12-06 16:41:40",
  "runs": [
@@ -8,17 +9,17 @@
     "offset": 0,
     "length": 300000
    },
-   "contract": "0x3Ea43873e7fe02D2DEDad630cE62c2D3e27f86a3",
-   "deploy_tx": "0x5de620046fc2a896945b817bb3ffcb5c498698005fb56a24e1b1b4778d2b0014",
-   "tx": "0x2700cbe8c8b05b39cfab366e7e6271b70e69866ec6d643642b426a784a18f49a",
+   "contract": "sha256:e2030ff1376a3602d491b393f1a094215f7d981d0ae8c64dcb71257b43045514",
+   "deploy_tx": "sha256:d212eaaa9ac34ce72b3b158eb9b1c66e24170277599267048e8f866a44adf5bb",
+   "tx": "sha256:a2e0e47784670feec0fb01eb10054d08fe1792e346f3896fa15b963e14238fa1",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "votes": {
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
-    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
-    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
-    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
-    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+    "sha256:467d171a256148e143c767869436cdf0777a40a4767257ecf4bc755e3eb59d6e": "agree",
+    "sha256:246e0d98be4dea89bec6c58a78e7f41c168fcf34c2226dcc10e7172804f2ad63": "agree",
+    "sha256:fd27a36c608b358542b6ca626fa08593ae6ff2871818636e7f54c80d0a6f5c29": "agree",
+    "sha256:a0594cfe9c6b8d5a6ebe8c6a07501394d3fa5de746f6cdbd98de019e8f812d20": "idle",
+    "sha256:b783cfcfb751de133f46f6e39f7d57a35625ef20278f472c04d6aa9067ef357d": "idle"
    },
    "result": {
     "chunk": "<400000 base64 chars omitted>",

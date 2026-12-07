@@ -1,7 +1,7 @@
 """Consensus (DESIGN.md section 6). Verification: strict agreement on the evidence, no model. Hearing: a validator
 gathers the evidence itself, checks by code that a RULED leader's numbers follow from the leader's own strikes, runs
 its own model, and accepts a decisive outcome only if it reaches it too (strike counts within the band), and a split
-only if its own reading is a split too or it struck every question the leader struck. Lying leaders, disagreeing
+only if its own reading is a split too. Lying leaders, disagreeing
 models, failed fetches and the refusal rule."""
 import json
 
@@ -58,19 +58,35 @@ def test_validator_reaching_another_outcome_rejects(env):
     assert env.vm.run_validator() is False
 
 
-@pytest.mark.parametrize("mine", [THREE, THREE | set(EXTRA[:13]), {DS_BISMUTH, DS_PION}, {DS_BISMUTH, DS_MICA}])
-def test_leader_inconclusive_is_accepted_by_an_endorsing_or_splitting_validator(env, mine):
+SIXTEEN = {DS_BISMUTH, DS_PION, DS_OPHIO, DS_ISO, DS_MICA, DS_DOUBAN, 0, 1, 3, 4, 5, 6, 7, 8, 11, 12}
+
+
+@pytest.mark.parametrize("mine", [{DS_BISMUTH, DS_PION}, {DS_PION}, {DS_JACK}, {DS_BISMUTH}])
+def test_leader_inconclusive_is_accepted_by_a_validator_that_reaches_a_split(env, mine):
     first(env, model=rulings(24, {DS_BISMUTH}))   # the reading of the small models seen live
     validator_model(env, rulings(24, mine))
     assert env.vm.run_validator() is True
 
 
-@pytest.mark.parametrize("mine", [set(), {DS_PION, DS_OPHIO, DS_ISO}, {DS_MICA}])
-def test_leader_inconclusive_is_rejected_by_a_validator_that_kept_the_struck_question(env, mine):
-    """H1: one leader cannot force the split. A validator that upholds, or that overturns on other questions while
-    keeping the one the leader struck, rejects; the leader rotates."""
+@pytest.mark.parametrize("mine", [set(), {DS_MICA}, {DS_BISMUTH, DS_MICA}, {DS_PION, DS_OPHIO, DS_ISO}, THREE,
+                                  THREE | set(EXTRA[:13]), SIXTEEN])
+def test_leader_inconclusive_is_rejected_by_a_validator_that_upholds_or_overturns(env, mine):
+    """H1 and N2: one leader cannot force the split, by striking more (a validator that upholds rejects, even one
+    that struck the leader's question too) or by striking less (a validator that overturns rejects, even one that
+    struck the leader's question too); the leader rotates."""
     first(env, model=rulings(24, {DS_BISMUTH}))
     validator_model(env, rulings(24, mine))
+    assert env.vm.run_validator() is False
+
+
+def test_n2_a_cautious_leader_cannot_turn_a_seller_win_into_a_split(env):
+    """The auditor's N2 proof, now failing as it should: the leader strikes only bismuth (split); the validator's own
+    model strikes 16 including bismuth (overturned): it rejects."""
+    r, _ = first(env, model=rulings(24, {DS_BISMUTH}))
+    assert r["code"] == "INCONCLUSIVE"
+    validator_model(env, rulings(24, SIXTEEN))
+    E = engine_namespace()
+    assert E.rerun(evidence(E, DS), sorted(SIXTEEN))["outcome"] == "OVERTURNED"
     assert env.vm.run_validator() is False
 
 

@@ -4,11 +4,16 @@ Real AntSeed audit data, **redacted** (tools/redact.py). The originals are publi
 transactions that recorded them, fetched on 6 Dec 2026 through GenLayer Studio validators with every hash verified. We do
 not republish them because they name seller peer ids and node IP addresses. In these copies:
 
-- seller and buyer peer ids are masked to their first 8 hex characters followed by 32 zeros (also in folder names);
-- IP addresses (except 127.0.0.1) are 0.0.0.0; seller display names and agent ids are blanked; signed preimages are emptied;
+- seller and buyer peer ids are masked to their first 8 hex characters followed by 32 zeros (also in folder names).
+  Public Base addresses are kept: the two auditors and AntSeed's contracts. In three of the four seller files the buyer
+  side of the audit is the auditor's own public address, so it stays visible there;
+- IP addresses (except 127.0.0.1) are 0.0.0.0; seller display names are blanked; AntSeed agent ids are replaced by
+  stand-ins (1001, 1002, 1003), the same in every file and receipt; signed preimages are emptied;
 - HTTP bodies are decoded, redacted and re-encoded, so the seller's answers stay readable;
 - the hash chain is **re-anchored**: each summary's seller entry carries the SHA-256 of the redacted seller file, and each
-  Base receipt keeps only the `ModelAudited` log with its evidence hash replaced by the SHA-256 of the redacted summary.
+  Base receipt keeps only the KBF audit contract's logs: `ModelAudited`, with its evidence hash replaced by the SHA-256
+  of the redacted summary, and one `ServiceAudited` per seller (it shows whether AntSeed recorded the verdict: all three
+  audits recorded DIFF with 2 of 2 auditor reports).
 
 Redaction changes every file hash. `MANIFEST.json` lists, per file, the original SHA-256 (the value the publication and
 Base record) and the redacted one. To verify the originals yourself, fetch the CID from any IPFS gateway

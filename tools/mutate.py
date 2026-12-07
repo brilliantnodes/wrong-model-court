@@ -27,14 +27,35 @@ MUTANTS = [
     ("no CID check", "    if uri != \"ipfs://\" + cid:", "    if False:"),
     ("summary model hash unchecked", " or norm_hash(summary.get(\"modelHash\")) != rc[\"model_hash\"]:", ":"),
     ("one RPC is enough", "RPC_QUORUM = 2 ", "RPC_QUORUM = 1 "),
-    ("missing receipt not refused", "            if missing >= RPC_QUORUM and not seen:", "            if False:"),
+    ("missing receipt not refused", "    if missing >= RPC_QUORUM and not seen:", "    if False:"),
+    ("missing outvotes a receipt (N8, auditor A1)", "    if missing >= RPC_QUORUM and not seen:", "    if missing >= RPC_QUORUM:"),
+    ("one missing RPC is proof (auditor A2)", "    if missing >= RPC_QUORUM and not seen:", "    if missing >= 1 and not seen:"),
+    ("two conflicting anchors accepted", "    if len(won) == 1:", "    if len(won) >= 1:"),
+    ("publication from the first gateway only (N7)", "        if raw is not None:\n            return path, raw, True", "        return path, raw, True"),
+    ("recorded-verdict check off (M2)", "        code, why = recorded(res, rc.get(\"audited\"))\n        if code:", "        code, why = recorded(res, rc.get(\"audited\"))\n        if False:"),
+    ("unconfirmed report accepted (M2)", "    if required < 1 or reports < required:", "    if required < 1:"),
+    ("report verdict ignored (M2)", "    if verdict != VERDICT_DIFF:", "    if False:"),
+    ("report by another auditor accepted (M2)", "if \"0x\" + t[3][-40:] != auditor or _word(d, 0) != model_hash or len(d) < 320:", "if _word(d, 0) != model_hash or len(d) < 320:"),
+    ("seller-file peer check removed (auditor A8)", "if not isinstance(tgt.get(\"peerId\"), str) or peer_hash(tgt[\"peerId\"]) != peer_sha or tgt.get(\"service\") != model", "if tgt.get(\"service\") != model"),
+    ("calibration booleans accepted (auditor A18)", "and all(m in (0, 1) and not isinstance(m, bool) for m in c[\"matches\"])", "and all(m in (0, 1) for m in c[\"matches\"])"),
     ("injection filter off", "    if any(w in low for w in INJECTION):", "    if False:"),
     ("strike cap off", "    if len(struck) > max_strikes(n_disputed):", "    if False:"),
     # agreement
     ("band ignored", "and abs(len(mine[\"struck\"]) - len(leader[\"struck\"])) <= strike_band(", "and 0 <= strike_band("),
     ("outcome not compared", "    return (mine[\"code\"] == leader[\"code\"]\n", "    return (True\n"),
-    ("split accepted from anyone", "        return mine[\"code\"] == \"INCONCLUSIVE\" or set(leader[\"struck_ids\"]) <= set(mine[\"struck_ids\"])", "        return True"),
-    ("split without endorsement", " or set(leader[\"struck_ids\"]) <= set(mine[\"struck_ids\"])", " or True"),
+    ("split accepted from anyone", "        return mine[\"code\"] == \"INCONCLUSIVE\"\n", "        return True\n"),
+    ("split accepted from an overturning validator (N2)", "        return mine[\"code\"] == \"INCONCLUSIVE\"\n", "        return mine[\"code\"] != \"UPHELD\"\n"),
+    ("split accepted from an upholding validator (H1)", "        return mine[\"code\"] == \"INCONCLUSIVE\"\n", "        return mine[\"code\"] != \"OVERTURNED\"\n"),
+    ("superset endorsement restored (N2)", "        return mine[\"code\"] == \"INCONCLUSIVE\"\n", "        return mine[\"code\"] == \"INCONCLUSIVE\" or set(leader[\"struck_ids\"]) <= set(mine[\"struck_ids\"])\n"),
+    ("one shared strike endorses (auditor A7)", "        return mine[\"code\"] == \"INCONCLUSIVE\"\n", "        return mine[\"code\"] == \"INCONCLUSIVE\" or bool(set(leader[\"struck_ids\"]) & set(mine[\"struck_ids\"]))\n"),
+    ("verify NO_RULING accepted by any validator (auditor A10)", "    if leader[\"decision\"] == \"NO_RULING\":\n        return mine[\"decision\"] == \"NO_RULING\"", "    if leader[\"decision\"] == \"NO_RULING\":\n        return True"),
+    ("shortcut flag not compared at verification (auditor A15)", "keys = (\"decision\", \"code\", \"anchor\", \"facts\", \"shortcut\")", "keys = (\"decision\", \"code\", \"anchor\", \"facts\")"),
+    ("hearing evidence not compared with verified (auditor A9)", "    if canon(anchor) != canon(stored.get(\"anchor\")) or canon(ev[\"facts\"]) != canon(stored.get(\"facts\")):\n        return no_ruling(\"F_RECHECK\"", "    if False:\n        return no_ruling(\"F_RECHECK\""),
+    ("NOT_ELIGIBLE passes through a hearing (auditor A16)", "        return r if r[\"decision\"] == \"NO_RULING\" else no_ruling(\"F_RECHECK\"", "        return r if True else no_ruling(\"F_RECHECK\""),
+    ("IC: OVERTURNED reads revoke (auditor A13)", "decision, score, why = \"continue\", 100, \"With unfair", "decision, score, why = \"revoke\", 100, \"With unfair"),
+    ("IC: INCONCLUSIVE reads continue (auditor A14)", "decision, score, why = \"escalate\", 50,", "decision, score, why = \"continue\", 50,"),
+    ("IC: dismissal scored by role (N9)", "decision, score, why = \"continue\", 50, \"Case dismissed (", "decision, score, why = \"continue\", 100 if case.get(\"role\") == \"BUYER\" else 0, \"Case dismissed ("),
+    ("IC: mandate id per deal (N9)", "\"mandateId\": mandate_id(deal.get(\"model\"), deal.get(\"epoch\"), deal.get(\"peer_sha256\", \"\"))", "\"mandateId\": f\"wmc-deal-{deal.get('id')}\""),
     ("leader numbers not checked", "    return canon(r) == canon(leader[\"rerun\"]) and", "    return True or"),
     ("shortcut may go to a model", "    if shortcut_upheld(ev):\n        return False  # code upholds", "    if False:\n        return False  # code upholds"),
     ("verification not strict", "    return all(canon(mine.get(k)) == canon(leader.get(k)) for k in keys)", "    return mine[\"decision\"] == leader[\"decision\"]"),
@@ -42,6 +63,19 @@ MUTANTS = [
     ("unverified case splits", "            self._dismiss(d, c, \"UNVERIFIED\", now)", "            self._settle(d, c, \"INCONCLUSIVE\", now)"),
     ("minimum bond off", "        min_bond = max(1, amount * MIN_BOND_PERCENT // 100)", "        min_bond = 0"),
     ("buyer window not reopened", "now + (REOPEN_MINUTES if c[\"filer\"] == d[\"seller\"] else 0)", "now"),
+    ("buyer's own dismissal also reopens (auditor A3)", "now + (REOPEN_MINUTES if c[\"filer\"] == d[\"seller\"] else 0)", "now + REOPEN_MINUTES"),
+    ("dismissed bond returned to the filer (auditor A4)", "        self._credit(other, int(c[\"bond\"]))\n        c[\"state\"], c[\"outcome\"], c[\"closed_at\"], c[\"bond_to\"] = \"DISMISSED\"", "        self._credit(c[\"filer\"], int(c[\"bond\"]))\n        c[\"state\"], c[\"outcome\"], c[\"closed_at\"], c[\"bond_to\"] = \"DISMISSED\""),
+    ("verify extensions carried into the hearing (auditor A5)", "c[\"state\"], c[\"deadline\"], c[\"extensions\"] = \"VERIFIED\", now + HEAR_MINUTES, 0", "c[\"state\"], c[\"deadline\"] = \"VERIFIED\", now + HEAR_MINUTES"),
+    ("verification after its window (auditor A11)", "        if now >= c[\"deadline\"]:\n            raise gl.vm.UserError(\"the verification window", "        if False:\n            raise gl.vm.UserError(\"the verification window"),
+    ("extension doubled (auditor A17)", "            c[\"deadline\"] = c[\"deadline\"] + EXTEND_MINUTES", "            c[\"deadline\"] = c[\"deadline\"] + EXTEND_MINUTES * 2"),
+    ("case cap counts both sides (N1)", "if int(d[\"filed\"][role]) >= MAX_CASES_PER_SIDE:", "if len(d[\"cases\"]) >= MAX_CASES_PER_SIDE:"),
+    ("case cap off by one (auditor A12)", "if int(d[\"filed\"][role]) >= MAX_CASES_PER_SIDE:", "if int(d[\"filed\"][role]) > MAX_CASES_PER_SIDE:"),
+    ("filings not counted", "        d[\"filed\"][role] = int(d[\"filed\"][role]) + 1\n", ""),
+    ("outage penalised (N3)", "        if tried and all(h.get(\"decision\") == \"NO_RULING\"", "        if False and all(h.get(\"decision\") == \"NO_RULING\""),
+    ("no attempt counts as an outage", "        if tried and all(h.get(\"decision\") == \"NO_RULING\"", "        if all(h.get(\"decision\") == \"NO_RULING\""),
+    ("model failure counted as an outage", " and str(h.get(\"code\", \"\")).startswith(\"F_\") for h in tried)", " for h in tried)"),
+    ("adjourned bond to the other side", "        self._credit(c[\"filer\"], int(c[\"bond\"]))\n        c[\"state\"], c[\"outcome\"], c[\"closed_at\"], c[\"bond_to\"] = \"ADJOURNED\"", "        self._credit(d[\"seller\"] if c[\"filer\"] == d[\"buyer\"] else d[\"buyer\"], int(c[\"bond\"]))\n        c[\"state\"], c[\"outcome\"], c[\"closed_at\"], c[\"bond_to\"] = \"ADJOURNED\""),
+    ("adjournment gives the buyer no time", "        d[\"release_at\"] = max(d[\"release_at\"], now + REOPEN_MINUTES)\n", "        d[\"release_at\"] = d[\"release_at\"]\n"),
     ("hear without verification", "        if c[\"state\"] != \"VERIFIED\":\n            raise gl.vm.UserError(f\"the case is {c['state']}\" + (", "        if c[\"state\"] not in (\"VERIFIED\", \"FILED\"):\n            raise gl.vm.UserError(f\"the case is {c['state']}\" + ("),
     ("hear after window", "        if now >= c[\"deadline\"]:\n            raise gl.vm.UserError(\"the hearing window", "        if False:\n            raise gl.vm.UserError(\"the hearing window"),
     ("extensions unbounded", "int(c.get(\"extensions\", 0)) < MAX_EXTENSIONS", "True"),
@@ -58,8 +92,8 @@ MUTANTS = [
 def main():
     caught = 0
     for name, a, b in MUTANTS:
-        if a not in SRC:
-            print(f"SKIP {name}: pattern not found")
+        if SRC.count(a) != 1:
+            print(f"SKIP {name}: pattern found {SRC.count(a)} times")
             continue
         with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
             f.write(SRC.replace(a, b, 1))

@@ -23,11 +23,11 @@ A hearing, run by every GenLayer validator on its own:
   5. code reruns the same binomial test without the struck probes: UPHELD, OVERTURNED or INCONCLUSIVE, and the
      escrow pays out accordingly.
 
-Lifecycle: file_case (bond) -> verify (evidence and eligibility, checked by code with strict agreement, no model;
-a case whose evidence is never verified is dismissed and costs the filer the bond, never a split) -> hear (the jury)
--> settle, or, if the jury reaches no ruling within the hearing window, expire() splits the escrow.
-Decisive outcomes need validators that reach them on their own; a leader's INCONCLUSIVE is accepted only by a
-validator whose own reading is INCONCLUSIVE too, or that struck every question the leader struck.
+Lifecycle: file_case (bond; each side may file at most three cases per deal) -> verify (evidence and eligibility,
+checked by code with strict agreement, no model; a case whose evidence never checks out is dismissed and costs the filer
+the bond, never a split; a case stopped only by fetch outages is adjourned: bond back, nobody penalised) -> hear (the
+jury) -> settle, or, if the jury reaches no ruling within the hearing window, expire() splits the escrow.
+Every outcome, the split included, needs validators that reach it with their own reading.
 See DESIGN.md.
 """
 from genlayer import *
@@ -38,12 +38,14 @@ import hashlib
 import json
 import math
 
-VERSION = "wmc-2"
+VERSION = "wmc-3"
 GATEWAYS = ("https://gateway.pinata.cloud/ipfs/", "https://ipfs.filebase.io/ipfs/", "https://dweb.link/ipfs/", "https://ipfs.io/ipfs/")
 BASE_RPCS = ("https://mainnet.base.org", "https://1rpc.io/base", "https://base.drpc.org", "https://base-rpc.publicnode.com")
-RPC_QUORUM = 2                  # two independent RPCs must return the same anchor (or both report no such transaction)
+RPC_QUORUM = 2                  # every RPC is asked; two must return the same anchor (or report no such transaction, with none returning it)
 KBF_AUDITS = "0x86b92dc48ef7c5a12de6e44409e83c8ef36657ff"           # AntseedKbfAudits on Base mainnet
 MODEL_AUDITED = "0x9a4f8d1e4b94f34fe4401b1e08d52a400df320aaf9c6e156d12f096ec462e4ea"  # its ModelAudited event topic
+SERVICE_AUDITED = "0xed2e65d3c47e4aba869834afd5d2c8bc389b8d3b74b172738a8b09a8b561d020"  # its ServiceAudited event topic
+VERDICT_DIFF = 2                # AntSeed's Verdict enum: NONE 0, SAME 1, DIFF 2, UNDETERMINED 3
 SUMMARY_KIND = "antseed-verifier-model-audit-evidence"
 SELLER_KIND = "antseed-buyer-proxy-kbf-audit"
 PUBLICATION_KIND = "antseed-verifier-ipfs-publication"
@@ -61,7 +63,7 @@ REASONS = ("CLEAR", "AMBIGUOUS_QUESTION", "BOTH_DEFENSIBLE", "UNIT_OR_FORMAT", "
 # not eligible: nothing a court can re-grade, or evidence that does not hold together (deterministic: every honest
 # node reaches the same code from the same bytes)
 NE_CODES = ("NE_RECEIPT", "NE_NO_AUDIT_EVENT", "NE_CID", "NE_SUMMARY", "NE_NO_SELLER", "NE_SELLER_FILE", "NE_NOT_DIFF",
-            "NE_NOT_QUESTIONS", "NE_TARGET", "NE_EPOCH", "NE_STATS", "NE_REPRODUCE", "NE_TOO_MANY")
+            "NE_NOT_RECORDED", "NE_NOT_QUESTIONS", "NE_TARGET", "NE_EPOCH", "NE_STATS", "NE_REPRODUCE", "NE_TOO_MANY")
 VERIFIED_CODES = ("VERIFIED",)
 # no ruling this time: a fetch or the model failed (the case stays open; anyone may call the hearing again)
 NR_CODES = ("F_RECEIPT", "F_PUBLICATION", "F_SUMMARY", "F_SELLER", "F_RECHECK", "M_ERROR", "M_SCHEMA", "M_TOO_MANY")
@@ -282,7 +284,47 @@ def parse_receipt(raw: bytes, tx: str, cid: str) -> dict:
     if uri != "ipfs://" + cid:
         return {"code": "NE_CID", "detail": "the on-chain evidence URI names another CID"}
     return {"code": "", "block": block, "evidence_hash": evidence_hash, "model_hash": model_hash, "auditor": auditor,
-            "epoch": epoch, "uri": uri}
+            "epoch": epoch, "uri": uri, "audited": service_reports(r.get("logs") or [], auditor, model_hash)}
+
+
+def service_reports(logs: list, auditor: str, model_hash: str) -> dict:
+    """The audit's per-seller reports from the same receipt: {"<agentId>:<serviceHash>": [verdict, reports, required]}
+    from the KBF audit contract's ServiceAudited events by the same auditor for the same model. AntSeed records a
+    verdict once `reports` (distinct auditors reporting it this epoch and round) reaches `required` (2 for DIFF)."""
+    out = {}
+    for log in logs:
+        if not isinstance(log, dict):
+            continue
+        t = [str(x).lower() for x in (log.get("topics") or [])]
+        if str(log.get("address", "")).lower() != KBF_AUDITS or len(t) != 4 or t[0] != SERVICE_AUDITED:
+            continue
+        try:
+            d = str(log.get("data", ""))[2:].lower()
+            words = [int(_word(d, i), 16) for i in range(1, 5)]  # verdict, round, reports, required
+            if "0x" + t[3][-40:] != auditor or _word(d, 0) != model_hash or len(d) < 320:
+                continue
+            out[f"{int(t[1], 16)}:{t[2][2:]}"] = [words[0], words[2], words[3]]
+        except Exception:
+            continue
+    return out
+
+
+def recorded(res: dict, audited: dict) -> tuple:
+    """('', 'reports/required') if AntSeed recorded this seller's DIFF with this very audit transaction (enough
+    auditors had reported DIFF), else ('NE_NOT_RECORDED', why)."""
+    try:
+        key = f"{int(str(res.get('agentId')))}:{norm_hash(res.get('serviceHash'))}"
+    except Exception:
+        return "NE_NOT_RECORDED", "the audit summary names no agent for this seller"
+    rec = (audited or {}).get(key)
+    if rec is None:
+        return "NE_NOT_RECORDED", "the audit's Base transaction has no report for this seller"
+    verdict, reports, required = rec
+    if verdict != VERDICT_DIFF:
+        return "NE_NOT_RECORDED", "the audit's on-chain report for this seller is not DIFF"
+    if required < 1 or reports < required:
+        return "NE_NOT_RECORDED", f"only {reports} of the {required} auditors needed had reported DIFF: AntSeed had not recorded it"
+    return "", f"{reports}/{required}"
 
 
 def publication_path(raw: bytes) -> str:
@@ -317,8 +359,10 @@ def receipt_kind(raw: bytes, tx: str) -> str:
 
 
 def anchor_from_rpcs(post, tx: str, cid: str) -> dict:
-    """Ask the RPCs in order until RPC_QUORUM of them return the same parsed anchor (or the same refusal), or
-    RPC_QUORUM say the transaction does not exist (NE_RECEIPT). Returns None if no quorum (F_RECEIPT).
+    """Ask every RPC once (the answer never depends on which RPCs answer first). The parsed anchor (or refusal) that
+    RPC_QUORUM of them return identically wins; if two different ones both reach the quorum, there is no answer.
+    "No such transaction" (NE_RECEIPT) needs RPC_QUORUM RPCs saying so and none returning a receipt for it (a lagging
+    node must not outvote one that has the receipt). Returns None if neither (F_RECEIPT).
     post(url, body) -> (status, bytes); it may raise."""
     seen, missing = [], 0
     for rpc in BASE_RPCS:
@@ -331,13 +375,14 @@ def anchor_from_rpcs(post, tx: str, cid: str) -> dict:
         kind = receipt_kind(raw, tx)
         if kind == "missing":
             missing += 1
-            if missing >= RPC_QUORUM and not seen:
-                return {"code": "NE_RECEIPT", "detail": f"{missing} RPCs report no such transaction on Base"}
         elif kind == "receipt":
-            rc = parse_receipt(raw, tx, cid)
-            if sum(1 for x in seen if canon(x) == canon(rc)) + 1 >= RPC_QUORUM:
-                return rc
-            seen.append(rc)
+            seen.append(parse_receipt(raw, tx, cid))
+    if missing >= RPC_QUORUM and not seen:
+        return {"code": "NE_RECEIPT", "detail": f"{missing} RPCs report no such transaction on Base, none returned it"}
+    keys = [canon(x) for x in seen]
+    won = sorted(set(k for k in keys if keys.count(k) >= RPC_QUORUM))
+    if len(won) == 1:
+        return seen[keys.index(won[0])]
     return None
 
 
@@ -739,9 +784,9 @@ def agree(mine: dict, leader: dict) -> bool:
 
     * UPHELD or OVERTURNED (all the money to one side): the validator's own hearing reaches the same outcome, with a
       strike count within the band.
-    * INCONCLUSIVE (the split): the validator's own hearing is INCONCLUSIVE too, or the validator itself found every
-      question the leader struck unfair (it endorses each strike with its own reading). A validator that upholds the
-      verdict, or that kept a question the leader struck, rejects; the leader rotates.
+    * INCONCLUSIVE (the split): the validator's own hearing is INCONCLUSIVE too. A validator whose own reading upholds
+      or overturns rejects, whichever questions it struck: one lead juror can neither force a split by striking more
+      (over-striking) nor turn a clear win into a split by striking less (under-striking); the leader rotates.
     * NOT_ELIGIBLE: the same code on the same evidence. NO_RULING: only from a validator that could not rule either.
     A hearing that reaches no consensus changes nothing; after the hearing window, expire() splits."""
     if mine["decision"] != leader["decision"]:
@@ -753,7 +798,7 @@ def agree(mine: dict, leader: dict) -> bool:
     if canon(mine["anchor"]) != canon(leader["anchor"]) or canon(mine["facts"]) != canon(leader["facts"]):
         return False
     if leader["code"] == "INCONCLUSIVE":
-        return mine["code"] == "INCONCLUSIVE" or set(leader["struck_ids"]) <= set(mine["struck_ids"])
+        return mine["code"] == "INCONCLUSIVE"
     return (mine["code"] == leader["code"]
             and abs(len(mine["struck"]) - len(leader["struck"])) <= strike_band(len(leader["facts"].get("disputed") or [])))
 
@@ -782,6 +827,32 @@ def fetch_cid_file(get, cid: str, path: str, want_sha: str, mirror: str, accept=
     return None
 
 
+def fetch_summary(get, cid: str, want_sha: str, mirror: str) -> tuple:
+    """(summary path, summary bytes or None, whether any publication.json was readable). No hash vouches for
+    publication.json, so one gateway's stale or wrong copy must not stop the case: every gateway's copy is tried until
+    one names a path whose file has the on-chain hash."""
+    bases = [g + cid + "/" for g in GATEWAYS] + ([mirror + cid + "/"] if mirror else [])
+    tried, readable = [], False
+    for b in bases:
+        try:
+            status, body = get(b + "publication.json")
+        except Exception:
+            continue
+        if int(status) != 200 or len(body) > MAX_FILE:
+            continue
+        path = publication_path(body)
+        if not path:
+            continue
+        readable = True
+        if path in tried:
+            continue
+        tried.append(path)
+        raw = fetch_cid_file(get, cid, path, want_sha, mirror)
+        if raw is not None:
+            return path, raw, True
+    return "", None, readable
+
+
 def gather_evidence(case: dict, post, get) -> dict:
     """Evidence and eligibility for a case: {result} for a final answer at this stage, or {ev, anchor}.
     case: cid, tx, peer_sha256, model, epoch, mirror."""
@@ -793,11 +864,9 @@ def gather_evidence(case: dict, post, get) -> dict:
         return {"result": not_eligible(rc["code"], rc.get("detail", ""))}
     anchor = {"cid": cid, "tx": tx, "block": rc["block"], "evidence_hash": rc["evidence_hash"], "auditor": rc["auditor"],
               "epoch": rc["epoch"], "model_hash": rc["model_hash"]}
-    pub_raw = fetch_cid_file(get, cid, "publication.json", "", mirror, publication_path)
-    if pub_raw is None:
+    sum_path, sum_raw, readable = fetch_summary(get, cid, rc["evidence_hash"], mirror)
+    if not readable:
         return {"result": no_ruling("F_PUBLICATION", "no gateway served a readable publication.json")}
-    sum_path = publication_path(pub_raw)
-    sum_raw = fetch_cid_file(get, cid, sum_path, rc["evidence_hash"], mirror)
     if sum_raw is None:
         return {"result": no_ruling("F_SUMMARY", "no gateway served the summary with the on-chain hash")}
     try:
@@ -809,6 +878,13 @@ def gather_evidence(case: dict, post, get) -> dict:
     res = seller_result(summary, peer_sha)
     if res is None:
         return {"result": not_eligible("NE_NO_SELLER", "the audit has no result for this seller", anchor)}
+    if res.get("verdict") == "DIFF":
+        # AntSeed records a DIFF only once enough auditors (two) report it: the cited transaction must be the one
+        # whose report made it the recorded verdict, read from the same receipt (no time-dependent state is read)
+        code, why = recorded(res, rc.get("audited"))
+        if code:
+            return {"result": not_eligible(code, why, anchor)}
+        anchor["recorded"] = why
     audit = res.get("audit") or {}
     seller_path, seller_sha = join_path(dir_of(sum_path), audit.get("evidencePath")), norm_hash(audit.get("evidenceHash"))
     if not seller_path or not seller_sha:
@@ -847,9 +923,19 @@ def leader_holds(leader: dict, g: dict) -> bool:
     return canon(r) == canon(leader["rerun"]) and leader.get("struck_ids") == [ev["disputed"][j]["id"] for j in leader["struck"]]
 
 
+def mandate_id(model: str, epoch, peer_sha: str) -> str:
+    """One mandate id for a deal's subject (model, epoch, seller fingerprint), used by the contract's decision view
+    and by the CLI's review input alike."""
+    return f"wmc-{model}-epoch-{epoch}-{str(peer_sha)[:12]}"
+
+
 def internet_court_decision(deal: dict, case: dict) -> dict:
-    """The case in the decision shape of the Internet Court skill's GenLayer review interface
-    (integrations/genlayer-intelligent-contracts: continue | warn | constrain | revoke | escalate)."""
+    """The case adapted to the decision shape of the Internet Court skill's GenLayer review interface
+    (integrations/genlayer-intelligent-contracts: continue | warn | constrain | revoke | escalate; score 0..100, here
+    0 = buyer refunded, 100 = seller paid, 50 = no money moved on the merits). Two documented adaptations: an open
+    case reads "pending" (not one of the five decisions: there is no decision yet), and "escalate" marks a contested
+    case whose agreed fallback, the 50/50 split, has already been executed (a human or Internet Court process may
+    review it further; the escrow is not held for it)."""
     st, outcome = case.get("state"), case.get("outcome", "")
     ruling = case.get("ruling") or {}
     if st == "CLOSED" and outcome == "UPHELD":
@@ -857,13 +943,16 @@ def internet_court_decision(deal: dict, case: dict) -> dict:
     elif st == "CLOSED" and outcome == "OVERTURNED":
         decision, score, why = "continue", 100, "With unfair questions struck, the auditor's own test no longer supports the wrong-model verdict: the seller is paid."
     elif st == "CLOSED":
-        decision, score, why = "escalate", 50, "Contested: the jury was not decisive (or no ruling came within the hearing window), so the agreed fallback split the escrow."
+        decision, score, why = "escalate", 50, "Contested: the jury was not decisive (or no ruling came within the hearing window). The agreed fallback, a 50/50 split, has already been executed."
     elif st == "DISMISSED":
-        decision, score, why = "continue", 100 if case.get("role") == "BUYER" else 0, "Case dismissed (" + str(outcome) + "): nothing to re-grade or the evidence was never verified; the deal continues."
+        decision, score, why = "continue", 50, "Case dismissed (" + str(outcome) + "): nothing to re-grade, or the evidence never checked out. No ruling on the merits; the filer's bond went to the other side and the deal continues."
+    elif st == "ADJOURNED":
+        decision, score, why = "continue", 50, "Case adjourned: outages stopped the court from reading the evidence. Nobody is penalised (bond returned) and the deal continues; the buyer has time to file again."
     else:
-        decision, score, why = "pending", -1, "Case open: " + str(st)
+        decision, score, why = "pending", 50, "Case open (" + str(st) + "): no decision yet."
     struck = ruling.get("struck_ids") or []
-    return {"mandateId": f"wmc-deal-{deal.get('id')}", "caseId": case.get("id"), "trustLevel": "Adjudicated",
+    return {"mandateId": mandate_id(deal.get("model"), deal.get("epoch"), deal.get("peer_sha256", "")), "caseId": case.get("id"),
+            "dealId": deal.get("id"), "trustLevel": "Adjudicated",
             "judge": "GenLayer validators (Wrong Model Court contract)", "decision": decision, "score": score,
             "reasoning": why,
             "violations": (["questions struck as unfair: " + ", ".join(struck)] if struck else []),
@@ -958,12 +1047,12 @@ def consensus_hearing(case: dict, stored: dict) -> dict:
 
 # ------------------------------------------------------------------ the contract
 
-MAX_CASES_PER_DEAL = 3
+MAX_CASES_PER_SIDE = 3        # per deal and per side: a seller's bogus cases can never use up the buyer's filings
 VERIFY_MINUTES = 60           # the filer has this long to get the evidence verified, or the case is dismissed
 HEAR_MINUTES = 60             # after verification: no jury ruling by then and expire() splits the escrow
 EXTEND_MINUTES = 30           # a failed fetch (a gateway or RPC outage) extends the current window by this much
 MAX_EXTENSIONS = 4            # at most, per case
-REOPEN_MINUTES = 60           # after a seller's case is dismissed the buyer has at least this long to file
+REOPEN_MINUTES = 60           # after a seller's case is dismissed, or any case is adjourned, the buyer has at least this long to file
 MIN_BOND_PERCENT = 10         # the filing bond is at least this share of the price (and at least 1 wei)
 MAX_RELEASE_MIN = 60 * 24 * 60
 MAX_DEALS = 5000
@@ -1087,6 +1176,15 @@ class WrongModelCourt(gl.Contract):
         d["state"] = "OPEN"
         d["release_at"] = max(d["release_at"], now + (REOPEN_MINUTES if c["filer"] == d["seller"] else 0))
 
+    def _adjourn(self, d: dict, c: dict, reason: str, now: int) -> None:
+        """Every recorded attempt failed to fetch the evidence (an RPC or gateway outage): nobody is penalised. The
+        filer's bond is returned, the deal reopens and the buyer has at least REOPEN_MINUTES to file (again)."""
+        self._credit(c["filer"], int(c["bond"]))
+        c["state"], c["outcome"], c["closed_at"], c["bond_to"] = "ADJOURNED", "OUTAGE", now, c["filer"]
+        c["ruling"] = {"fallback": reason}
+        d["state"] = "OPEN"
+        d["release_at"] = max(d["release_at"], now + REOPEN_MINUTES)
+
     def _extend(self, c: dict, r: dict) -> None:
         """A failed fetch is an outage, not a disagreement: extend the current window, a bounded number of times."""
         if r["decision"] == "NO_RULING" and r["code"].startswith("F_") and int(c.get("extensions", 0)) < MAX_EXTENSIONS:
@@ -1130,10 +1228,11 @@ class WrongModelCourt(gl.Contract):
                  "contested_clause": f"The seller served {model} in AntSeed epoch {epoch}. If an AntSeed KBF audit of this seller "
                                      "for that epoch is DIFF from the question test and the DIFF stands on appeal, the buyer is refunded.",
                  "evidence": "the audit's Base transaction (ModelAudited event) and its files by IPFS CID, hash-checked",
-                 "fallback": "no jury ruling within the hearing window: the escrow splits 50/50; evidence never verified: case dismissed"}
+                 "fallback": "no jury ruling within the hearing window: the escrow splits 50/50; evidence never verified: case "
+                             "dismissed (bond to the other side); stopped only by outages: case adjourned (bond returned)"}
         d = {"id": i, "buyer": self._me(), "seller": seller_addr, "peer_sha256": peer_sha256, "model": model, "epoch": epoch,
              "amount": str(amount), "bond": str(bond), "opened_at": now, "release_at": now + release_minutes,
-             "state": "OPEN", "cases": [], "settled_at": 0, "paid": [], "terms": terms}
+             "state": "OPEN", "cases": [], "filed": {"BUYER": 0, "SELLER": 0}, "settled_at": 0, "paid": [], "terms": terms}
         self._put_deal(d)
         self.held = u256(int(self.held) + amount)
         return {"deal": i, "release_at": d["release_at"]}
@@ -1182,8 +1281,9 @@ class WrongModelCourt(gl.Contract):
             raise gl.vm.UserError(f"the deal is {d['state']}")
         if me == d["buyer"] and now >= d["release_at"]:
             raise gl.vm.UserError("the buyer's time to file has passed")
-        if len(d["cases"]) >= MAX_CASES_PER_DEAL:
-            raise gl.vm.UserError("this deal has had its maximum number of cases")
+        role = "BUYER" if me == d["buyer"] else "SELLER"
+        if int(d["filed"][role]) >= MAX_CASES_PER_SIDE:
+            raise gl.vm.UserError(f"the {role.lower()} has filed its maximum number of cases for this deal")
         if int(gl.message.value or 0) != int(d["bond"]):
             raise gl.vm.UserError(f"send exactly the bond, {d['bond']} wei")
         if not valid_cid(cid):
@@ -1194,7 +1294,7 @@ class WrongModelCourt(gl.Contract):
             raise gl.vm.UserError("mirror is '' or an https prefix ending in /")
         i = int(self.case_n)
         self.case_n = u256(i + 1)
-        c = {"id": i, "deal": deal_id, "role": "BUYER" if me == d["buyer"] else "SELLER", "filer": me, "bond": d["bond"],
+        c = {"id": i, "deal": deal_id, "role": role, "filer": me, "bond": d["bond"],
              "cid": cid, "tx": base_tx.lower(), "mirror": mirror, "peer_sha256": d["peer_sha256"], "model": d["model"],
              "epoch": d["epoch"], "filed_at": now, "deadline": now + VERIFY_MINUTES, "extensions": 0, "state": "FILED",
              "outcome": "", "verified": {}, "hearings": [], "ruling": {}, "closed_at": 0, "bond_to": ""}
@@ -1202,6 +1302,7 @@ class WrongModelCourt(gl.Contract):
         self.held = u256(int(self.held) + int(d["bond"]))
         d["state"] = "DISPUTED"
         d["cases"].append(i)
+        d["filed"][role] = int(d["filed"][role]) + 1
         self._put_deal(d)
         return {"case": i, "role": c["role"], "verify_by": c["deadline"]}
 
@@ -1255,7 +1356,7 @@ class WrongModelCourt(gl.Contract):
         out = {"case": case_id, "step": "hear", "decision": r["decision"], "code": r["code"], "detail": r.get("detail", "")}
         if r["decision"] == "RULED":
             c["ruling"] = {k: r[k] for k in ("anchor", "facts", "struck", "struck_ids", "reasons", "rerun", "by_code")}
-            c["ruling"]["by"] = "the leader's strikes; validators reached the same outcome, or endorsed every strike of a split"
+            c["ruling"]["by"] = "the leader's strikes; validators reached the same outcome with their own readings"
             out.update(self._settle(d, c, r["code"], now))
             out["rerun"] = r["rerun"]
         else:
@@ -1266,9 +1367,11 @@ class WrongModelCourt(gl.Contract):
 
     @gl.public.write
     def expire(self, case_id: int) -> dict:
-        """After the current window (anyone may call). A case whose evidence was never verified is dismissed: the bond
-        goes to the other side and the deal reopens, never a split. A verified case with no jury ruling in the hearing
-        window settles INCONCLUSIVE: the escrow splits and the bond returns to the filer."""
+        """After the current window (anyone may call). If every recorded attempt in the window failed only to fetch the
+        evidence (an outage), the case is adjourned: bond back to the filer, the deal reopens, the buyer gets time to
+        file again. Otherwise a case whose evidence was never verified is dismissed: the bond goes to the other side
+        and the deal reopens, never a split; and a verified case with no jury ruling in the hearing window settles
+        INCONCLUSIVE: the escrow splits and the bond returns to the filer."""
         now = self._tick()
         c = self._case(case_id)
         if c["state"] not in ("FILED", "VERIFIED"):
@@ -1277,7 +1380,11 @@ class WrongModelCourt(gl.Contract):
             raise gl.vm.UserError("the deadline has not passed")
         d = self._deal(c["deal"])
         tried = [h for h in c["hearings"] if h.get("step") == ("verify" if c["state"] == "FILED" else "hear")]
-        if c["state"] == "FILED":
+        if tried and all(h.get("decision") == "NO_RULING" and str(h.get("code", "")).startswith("F_") for h in tried):
+            reason = f"outage: all {len(tried)} recorded attempt(s) in the window failed to fetch the evidence, last {tried[-1]['code']}"
+            self._adjourn(d, c, reason, now)
+            out = {"case": case_id, "outcome": "ADJOURNED", "reason": reason}
+        elif c["state"] == "FILED":
             reason = "the evidence was never verified: " + (f"{len(tried)} recorded attempt(s), last {tried[-1]['code']}" if tried else "verify was never called")
             c["ruling"] = {"fallback": reason}
             self._dismiss(d, c, "UNVERIFIED", now)
@@ -1342,5 +1449,5 @@ class WrongModelCourt(gl.Contract):
                 "max_strike_share": str(MAX_STRIKE_SHARE), "strike_band": f"max({STRIKE_BAND}, disputed // 2)",
                 "verify_minutes": VERIFY_MINUTES, "hearing_minutes": HEAR_MINUTES, "extend_minutes": EXTEND_MINUTES,
                 "max_extensions": MAX_EXTENSIONS, "reopen_minutes": REOPEN_MINUTES, "min_bond_percent": MIN_BOND_PERCENT,
-                "max_cases_per_deal": MAX_CASES_PER_DEAL, "outcomes": list(OUTCOMES), "not_eligible": list(NE_CODES),
+                "max_cases_per_side": MAX_CASES_PER_SIDE, "outcomes": list(OUTCOMES), "not_eligible": list(NE_CODES),
                 "no_ruling": list(NR_CODES)}

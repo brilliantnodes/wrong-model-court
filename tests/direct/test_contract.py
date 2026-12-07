@@ -247,15 +247,60 @@ def test_buyer_dismissal_keeps_the_release_time(env):
     assert call(env, "release", 0)["state"] == "RELEASED"
 
 
-def test_max_cases_per_deal(env):
+def test_max_cases_per_side(env):
     open_deal(env, GEM)
     for _ in range(3):
         file_case(env, case=GEM)
         verify(env, int(env.c.totals()["cases"]) - 1, case=GEM)
     env.vm.sender, env.vm.value = env.acc["buyer"], BOND
-    with env.vm.expect_revert("maximum number of cases"):
+    with env.vm.expect_revert("buyer has filed its maximum number of cases"):
         env.c.file_case(0, GEM_CID, GEM.tx, "")
     env.vm.value = 0
+    # the seller still has its own three
+    for _ in range(3):
+        file_case(env, case=GEM, who="seller")
+        verify(env, int(env.c.totals()["cases"]) - 1, case=GEM)
+    env.vm.sender, env.vm.value = env.acc["seller"], BOND
+    with env.vm.expect_revert("seller has filed its maximum number of cases"):
+        env.c.file_case(0, GEM_CID, GEM.tx, "")
+    env.vm.value = 0
+    assert env.c.get_deal(0)["filed"] == {"BUYER": 3, "SELLER": 3}
+
+
+def test_seller_cannot_lock_the_buyer_out_with_three_bogus_cases(env):
+    """N1 (the auditor's attack, now failing as it should): the seller files three cases citing a transaction that
+    does not exist and gets each dismissed at once. The buyer can still file, files the real clear audit and is
+    refunded in full; the seller loses its three bonds and gets nothing."""
+    open_deal(env, GPT, release=60 * 24)
+    for i in range(3):
+        call(env, "file_case", 0, GPT_CID, BOGUS_TX, "", who="seller", value=BOND)
+        assert verify(env, i, case=GPT, receipt=NULL_RECEIPT)["code"] == "NE_RECEIPT"
+    env.vm.sender, env.vm.value = env.acc["seller"], BOND
+    with env.vm.expect_revert("seller has filed its maximum number of cases"):
+        env.c.file_case(0, GPT_CID, BOGUS_TX, "")
+    env.vm.value = 0
+    file_case(env, case=GPT)
+    assert verify(env, 3, case=GPT)["outcome"] == "UPHELD"
+    assert env.c.credit_of(env.hex["seller"]) == "0"
+    assert env.c.credit_of(env.hex["buyer"]) == str(PRICE + 3 * BOND + BOND)
+
+
+def test_three_bogus_seller_cases_at_the_minimum_bond_still_leave_the_buyer_a_filing(env):
+    """The cheapest version of N1 (bond 10% of the price), filed just before release time: after the third
+    dismissal the buyer still has an hour and its own three filings."""
+    bond = PRICE // 10
+    open_deal(env, GPT, release=60, bond=bond)
+    at(env, 55)
+    for i in range(3):
+        call(env, "file_case", 0, GPT_CID, BOGUS_TX, "", who="seller", value=bond)
+        verify(env, i, case=GPT, receipt=NULL_RECEIPT)
+    d = env.c.get_deal(0)
+    assert d["state"] == "OPEN" and d["release_at"] >= env.c.get_case(2)["closed_at"] + 60
+    with env.vm.expect_revert("release time has not come"):
+        call(env, "release", 0)
+    file_case(env, case=GPT, bond=bond)
+    assert verify(env, 3, case=GPT)["outcome"] == "UPHELD"
+    assert env.c.credit_of(env.hex["buyer"]) == str(PRICE + 4 * bond) and env.c.credit_of(env.hex["seller"]) == "0"
 
 
 def test_case_for_the_wrong_seller(env):
@@ -322,7 +367,9 @@ def test_file_and_wait_is_dismissed_not_split(env):
     assert env.c.credit_of(env.hex["buyer"]) == "0"
 
 
-def test_unverifiable_case_during_an_rpc_outage_is_dismissed_after_bounded_extensions(env):
+def test_case_stopped_only_by_an_rpc_outage_is_adjourned_after_bounded_extensions(env):
+    """N3: every recorded attempt failed to fetch: an outage, not the filer's fault. After the bounded extensions the
+    case is adjourned: the bond goes back to the filer, nobody is penalised, the deal reopens."""
     open_deal(env)
     file_case(env, tx=BOGUS_TX)
     for i in range(6):
@@ -331,8 +378,156 @@ def test_unverifiable_case_during_an_rpc_outage_is_dismissed_after_bounded_exten
     assert c["extensions"] == 4 and c["deadline"] == c["filed_at"] + 60 + 4 * 30
     at(env, 60 + 4 * 30)
     r = call(env, "expire", 0)
-    assert r["outcome"] == "DISMISSED" and "F_RECEIPT" in r["reason"]
+    assert r["outcome"] == "ADJOURNED" and "F_RECEIPT" in r["reason"]
+    c = env.c.get_case(0)
+    assert c["state"] == "ADJOURNED" and c["bond_to"] == env.hex["buyer"]
+    assert env.c.credit_of(env.hex["buyer"]) == str(BOND) and env.c.credit_of(env.hex["seller"]) == "0"
     assert env.c.get_deal(0)["state"] == "OPEN"
+
+
+def test_unverified_case_with_no_attempt_is_still_dismissed(env):
+    """Nobody called verify: no outage on record, so the filer loses the bond (as before)."""
+    open_deal(env)
+    file_case(env)
+    at(env, 60)
+    r = call(env, "expire", 0)
+    assert r["outcome"] == "DISMISSED" and env.c.credit_of(env.hex["seller"]) == str(BOND)
+
+
+def test_outage_never_costs_an_honest_buyer_the_refund(env):
+    """The auditor's N3 proof, now failing as it should: the buyer files the clear audit 10 minutes before release
+    time; the RPCs answer 503 for three hours. The case is adjourned (bond back), the buyer gets an hour to file
+    again, refiles and is refunded by code."""
+    open_deal(env, GPT, release=60)
+    at(env, 50)
+    file_case(env, case=GPT)
+    for _ in range(5):
+        assert verify(env, 0, case=GPT, receipt_status=503)["code"] == "F_RECEIPT"
+    at(env, 60 + 4 * 30)
+    assert call(env, "expire", 0)["outcome"] == "ADJOURNED"
+    d = env.c.get_deal(0)
+    assert d["release_at"] >= env.c.get_case(0)["closed_at"] + 60
+    with env.vm.expect_revert("release time has not come"):
+        call(env, "release", 0)
+    file_case(env, case=GPT)
+    assert verify(env, 1, case=GPT)["outcome"] == "UPHELD"
+    assert env.c.credit_of(env.hex["buyer"]) == str(BOND + PRICE + BOND) and env.c.credit_of(env.hex["seller"]) == "0"
+
+
+def test_outage_mixed_with_a_real_answer_is_not_an_adjournment(env):
+    """Only an all-outage record adjourns: one fetch failure then nothing more recorded is still an outage, but a
+    record with an answer the court could act on is not (a NOT_ELIGIBLE dismisses at once anyway)."""
+    open_deal(env)
+    file_case(env)
+    assert verify(env, receipt_status=503)["code"] == "F_RECEIPT"
+    serve(env, DS, rulings(24))
+    assert call(env, "verify", 0)["decision"] == "VERIFIED"
+    # hearing phase: one model failure on record, then the window closes: the split (the jury never ruled)
+    serve(env, DS, "not json at all")
+    assert call(env, "hear", 0)["code"] == "M_SCHEMA"
+    serve(env, DS, rulings(24), receipt_status=503)
+    assert call(env, "hear", 0)["code"] == "F_RECEIPT"
+    at(env, 200)
+    assert call(env, "expire", 0)["outcome"] == "INCONCLUSIVE"
+
+
+def test_hearing_stopped_only_by_outages_is_adjourned_not_split(env):
+    """N3 in the hearing window: verified evidence, but every recorded hearing failed to fetch: adjourned (bond back,
+    the deal reopens, the buyer may refile), not split."""
+    open_deal(env)
+    file_case(env)
+    serve(env, DS)
+    assert call(env, "verify", 0)["decision"] == "VERIFIED"
+    for _ in range(2):
+        serve(env, DS, rulings(24), receipt_status=503)
+        assert call(env, "hear", 0)["code"] == "F_RECEIPT"
+    at(env, 60 + 2 * 30)
+    r = call(env, "expire", 0)
+    assert r["outcome"] == "ADJOURNED" and env.c.get_deal(0)["state"] == "OPEN"
+    assert env.c.credit_of(env.hex["buyer"]) == str(BOND) and env.c.credit_of(env.hex["seller"]) == "0"
+
+
+def test_wrong_publication_from_one_gateway_does_not_stop_an_honest_filer(env):
+    """N7: publication.json is not hash-checked. One gateway serves a parseable but wrong copy (another summary path);
+    the court tries the other gateways' copies and verifies with the right one."""
+    open_deal(env, GPT, release=60 * 24)
+    file_case(env, case=GPT)
+    pub = json.loads(GPT.files["publication.json"])
+    pub["evidencePath"] = "submissions/0x00/elsewhere.json"
+    files = dict(GPT.files)
+    files["publication.json"] = json.dumps(pub).encode()
+    good = "https://ipfs.filebase.io/ipfs/" + GPT.cid + "/"
+    extra = [("^" + (good + p).replace(".", r"\.") + "$", {"status": 200, "body": b}) for p, b in GPT.files.items()]
+    assert verify(env, 0, case=GPT, files=files, extra=extra)["outcome"] == "UPHELD"
+
+
+def test_wrong_publication_on_every_gateway_is_an_outage_and_is_adjourned(env):
+    """The same wrong copy everywhere: F_SUMMARY each time; after the window the case is adjourned, the bond returned."""
+    open_deal(env, GPT, release=60 * 24)
+    file_case(env, case=GPT)
+    pub = json.loads(GPT.files["publication.json"])
+    pub["evidencePath"] = "submissions/0x00/elsewhere.json"
+    files = dict(GPT.files)
+    files["publication.json"] = json.dumps(pub).encode()
+    for _ in range(5):
+        assert verify(env, 0, case=GPT, files=files)["code"] == "F_SUMMARY"
+    at(env, 60 + 4 * 30)
+    assert call(env, "expire", 0)["outcome"] == "ADJOURNED"
+    assert env.c.credit_of(env.hex["buyer"]) == str(BOND) and env.c.credit_of(env.hex["seller"]) == "0"
+
+
+def test_two_lagging_rpcs_listed_first_do_not_dismiss_a_real_audit(env):
+    """N8 through the contract: RPCs 1 and 2 say "no such transaction", 3 and 4 return the receipt: verified (here
+    upheld by code), not dismissed."""
+    open_deal(env, GPT)
+    file_case(env, case=GPT)
+    r = verify(env, 0, case=GPT, rpcs=[(200, NULL_RECEIPT), (200, NULL_RECEIPT), (200, GPT.receipt), (200, GPT.receipt)])
+    assert r["outcome"] == "UPHELD" and env.c.credit_of(env.hex["seller"]) == "0"
+
+
+def test_verify_extensions_do_not_eat_into_the_hearing(env):
+    """A5: extensions used in the verification window are reset when the hearing window opens (the hearing still
+    gets its own bounded extensions)."""
+    open_deal(env)
+    file_case(env)
+    for _ in range(4):
+        assert verify(env, receipt_status=503)["code"] == "F_RECEIPT"
+    assert env.c.get_case(0)["extensions"] == 4
+    serve(env, DS)
+    assert call(env, "verify", 0)["decision"] == "VERIFIED"
+    c = env.c.get_case(0)
+    assert c["extensions"] == 0
+    serve(env, DS, rulings(24), receipt_status=503)
+    assert call(env, "hear", 0)["code"] == "F_RECEIPT"
+    c2 = env.c.get_case(0)
+    assert c2["extensions"] == 1 and c2["deadline"] == c["deadline"] + 30
+
+
+def test_hearing_refuses_evidence_that_differs_from_what_was_verified(env):
+    """A9: the hearing gathers the evidence again; if it differs from the verified anchor (here the receipt's block),
+    no ruling (F_RECHECK), even though the model would rule."""
+    open_deal(env)
+    file_case(env)
+    serve(env, DS)
+    assert call(env, "verify", 0)["decision"] == "VERIFIED"
+    j = json.loads(DS.receipt)
+    j["result"]["blockNumber"] = hex(int(j["result"]["blockNumber"], 16) + 1)
+    serve(env, DS, rulings(24), receipt=json.dumps(j).encode())
+    r = call(env, "hear", 0)
+    assert r["decision"] == "NO_RULING" and r["code"] == "F_RECHECK"
+    assert env.c.get_case(0)["state"] == "VERIFIED"
+
+
+def test_hearing_never_passes_through_a_not_eligible_answer(env):
+    """A16: if the evidence no longer verifies at the hearing (the RPCs now report no such transaction), the hearing
+    gives no ruling (F_RECHECK), never a NOT_ELIGIBLE that would bypass verification."""
+    open_deal(env)
+    file_case(env)
+    serve(env, DS)
+    assert call(env, "verify", 0)["decision"] == "VERIFIED"
+    serve(env, DS, rulings(24), receipt=NULL_RECEIPT)
+    r = call(env, "hear", 0)
+    assert r["decision"] == "NO_RULING" and r["code"] == "F_RECHECK"
 
 
 def test_seller_cannot_preempt_a_winning_refund_with_a_bogus_case(env):
@@ -565,7 +760,7 @@ def test_internet_court_summary(env):
     assert env.c.internet_court_summary(0)["decision"] == "pending"
     hear(env, model=rulings(24))
     s = env.c.internet_court_summary(0)
-    assert s["decision"] == "revoke" and s["trustLevel"] == "Adjudicated" and s["mandateId"] == "wmc-deal-0"
+    assert s["decision"] == "revoke" and s["trustLevel"] == "Adjudicated" and s["mandateId"] == "wmc-deepseek-v4-pro-epoch-34-" + DS.peer_sha[:12]
     assert s["reviewedActionIds"] == [DS_CID, DS.tx] and s["escrowEffect"]["state"] == "REFUNDED"
 
 
@@ -605,3 +800,25 @@ def test_rules_view(env):
     assert r["strike_band"] == "max(2, disputed // 2)" and r["hearing_minutes"] == 60 and r["verify_minutes"] == 60
     assert r["max_strike_share"] == "0.75" and r["rpc_quorum"] == 2 and r["min_bond_percent"] == 10
     assert r["max_disputed"] == 60 and "UPHELD" in r["outcomes"] and r["kbf_audits"].startswith("0x86b9")
+
+
+def test_a_diff_antseed_had_not_recorded_is_dismissed(env):
+    """M2 through the contract: the cited transaction carries only the first of the two DIFF reports AntSeed needs
+    (reports 1 of 2): AntSeed had not recorded the verdict, so the case is dismissed (bond to the other side)."""
+    j = json.loads(DS.receipt)
+    for lg in j["result"]["logs"]:
+        if lg["topics"][0].startswith("0xed2e65d3"):
+            d = lg["data"][2:]
+            lg["data"] = "0x" + d[:192] + "%064x" % 1 + d[256:]
+    open_deal(env)
+    file_case(env)
+    r = verify(env, receipt=json.dumps(j).encode())
+    assert r["decision"] == "NOT_ELIGIBLE" and r["code"] == "NE_NOT_RECORDED"
+    assert env.c.get_case(0)["state"] == "DISMISSED" and env.c.credit_of(env.hex["seller"]) == str(BOND)
+
+
+def test_verified_anchor_records_antseeds_confirmation(env):
+    open_deal(env)
+    file_case(env)
+    assert verify(env)["decision"] == "VERIFIED"
+    assert env.c.get_case(0)["verified"]["anchor"]["recorded"] == "2/2"

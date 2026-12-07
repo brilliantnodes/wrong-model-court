@@ -10,8 +10,8 @@ Independent demo by Brilliant Nodes, not endorsed by AntSeed, Internet Court or 
 This skill plugs into the Internet Court skill (github.com/internet-court/internet-court-skill, MIT). It covers layer 6
 (verification and disputes) for deals whose execution layer is AntSeed inference (the vendored
 `vendored/antseed/antseed-connect` skill), at the **Adjudicated** trust level: funds in escrow plus an independent
-GenLayer review that refunds or releases them. It follows the review interface of
-`integrations/genlayer-intelligent-contracts`.
+GenLayer review that refunds or releases them. Its review input and decision output are adapted from
+`integrations/genlayer-intelligent-contracts` (the adaptations are listed in section 4).
 
 ## 1. Purpose, in plain words
 
@@ -27,8 +27,10 @@ python tools/court.py bundle --cid <audit CID> --tx <Base tx> --peer <seller pee
 ```
 
 prints the case in the Internet Court review-input shape: `mandateId`, `objective` (the seller serves the named model in
-that epoch), `prohibitedActions`, `rubric`, `actionReceipts` (the audit's Base transaction, IPFS CID, block, evidence
-hash), `outputs` (one per disputed question: question, reference answer, seller's answer) and `eligibility`.
+that epoch), `authoritySummary`, `prohibitedActions`, `rubric`, `reviewWindow` (the court's windows if filed now),
+`actionReceipts` (the audit's Base transaction, IPFS CID, block, evidence hash), `outputs` (one per disputed question:
+question, reference answer, seller's answer), `costs` (transactions and the bond), `priorDecisions` and `eligibility`.
+The mandate id is the same one the contract's decision view uses: `wmc-<model>-epoch-<epoch>-<seller fingerprint, 12 hex>`.
 
 Inputs you need: `cid` and `base_tx` (antscan.co/view/verifications, the audit row and its "IPFS · hash-checked" link),
 the seller's 40-hex AntSeed peer id (hashed before it goes on chain), the AntSeed service name and the epoch.
@@ -41,17 +43,23 @@ When unsure, FAIR. Then the auditor's one-sided binomial test is rerun without t
 
 ## 4. Decision output
 
-`internet_court_summary(case_id)` on the contract (or `tools/court.py show`) returns the Internet Court decision shape:
+`internet_court_summary(case_id)` on the contract (or `tools/court.py show`) returns a decision adapted from the
+Internet Court decision shape:
 
-| court outcome | Internet Court decision | escrow effect |
-|---|---|---|
-| UPHELD (the DIFF stands even with one more question struck) | `revoke` | buyer refunded |
-| OVERTURNED (the DIFF falls even with one fewer struck) | `continue` | seller paid |
-| INCONCLUSIVE (one question decides it, the jury is not decisive, or no ruling within the hearing window) | `escalate` | split 50/50 |
-| dismissed (NOT_ELIGIBLE, or the evidence was never verified) | `continue` | deal reopens; filer's bond to the other side |
+| court outcome | Internet Court decision | score | escrow effect |
+|---|---|---|---|
+| UPHELD (the DIFF stands even with one more question struck) | `revoke` | 0 | buyer refunded |
+| OVERTURNED (the DIFF falls even with one fewer struck) | `continue` | 100 | seller paid |
+| INCONCLUSIVE (one question decides it, the jury is not decisive, or no ruling within the hearing window) | `escalate` | 50 | split 50/50, **already executed** |
+| dismissed (NOT_ELIGIBLE, or the evidence never checked out) | `continue` | 50 | no ruling on the merits; deal reopens; filer's bond to the other side |
+| adjourned (every attempt failed to fetch the evidence: an outage) | `continue` | 50 | no ruling; bond back to the filer; deal reopens |
+| open case | `pending` | 50 | none yet |
 
-with `mandateId`, `trustLevel: Adjudicated`, `score` (0 refund ... 100 seller paid), `reasoning`, `violations` (the
-questions struck as unfair), `reviewedActionIds` (CID and Base tx), `issuedAt` and `escrowEffect`.
+with `mandateId`, `caseId`, `dealId`, `trustLevel: Adjudicated`, `reasoning`, `violations` (the questions struck as
+unfair), `reviewedActionIds` (CID and Base tx), `issuedAt` and `escrowEffect`. Adaptations, stated: `pending` is not
+one of Internet Court's five decisions (there is no decision yet); `escalate` here records that the agreed fallback
+(the split) has already been executed, so a human or Internet Court process can review it but the escrow is not held
+for it; the score runs from 0 (buyer refunded) to 100 (seller paid).
 
 ## 5. Effect path
 
@@ -62,13 +70,15 @@ The decision moves the escrow inside the same contract: credits are written at t
 
 1. **Check** (standard library only, no account): `python tools/court.py check ...` (same arguments as `bundle`). It runs
    the contract's own evidence code: two Base RPCs must return the same receipt, every IPFS file is hash-checked back to
-   Base, eligibility is decided, and the disputed questions and the strikes-to-outcome ladder are printed. If it says
-   NOT ELIGIBLE, stop: filing would lose the bond. "Upheld by code" means verification will refund the buyer at once.
-   Try it offline on the redacted fixtures: see README, "Try it offline".
+   Base, AntSeed must have recorded the DIFF with that transaction (two auditors agreed), eligibility is decided, and
+   the disputed questions and the strikes-to-outcome ladder are printed. The peer id must be exactly 40 hex characters.
+   If it says NOT ELIGIBLE, stop: filing would lose the bond. "Upheld by code" means verification will refund the buyer
+   at once. Try it offline on the redacted fixtures: see README, "Try it offline".
 2. **Open the escrow** (buyer): `python tools/court.py deal --contract <addr> --seller <seller address> --peer <peer id>
    --model <model> --epoch <epoch> --price 5 --bond 1`. The bond is at least 10% of the price. The seller is paid after
    the release time unless a case is filed.
-3. **File** (buyer before release time, or seller while the deal is open), sending exactly the bond:
+3. **File** (buyer before release time, or seller while the deal is open; at most three cases per side per deal, so
+   the other side's cases never use up yours), sending exactly the bond:
    `python tools/court.py file --contract <addr> --deal <id> --cid <cid> --tx <base_tx> --bond 1`.
 4. **Verify** (anyone, within 60 minutes): `python tools/court.py verify --contract <addr> --case <id>`.
    VERIFIED opens a 60-minute hearing window (a clear DIFF is settled at once, by code); NOT_ELIGIBLE dismisses the
@@ -81,19 +91,21 @@ The decision moves the escrow inside the same contract: credits are written at t
 
 - `NO_RULING` (a gateway or model failed): call `hear` (or `verify`) again within the window.
 - A transaction that ends UNDETERMINED (validators did not agree) changes nothing: call `hear` again.
-- After the window: `python tools/court.py expire --contract <addr> --case <id>`. A case never verified is dismissed
-  (bond to the other side, never a split); a verified case with no ruling splits the escrow. **When the AI jury can't
-  agree, nobody wins outright: the money splits.**
-- A split needs more than one juror: validators accept a leader's split only if their own reading is a split too, or if
-  they themselves struck every question the leader struck.
+- After the window: `python tools/court.py expire --contract <addr> --case <id>`. If every recorded attempt failed
+  only to fetch the evidence (an outage), the case is adjourned: bond back, the deal reopens, the buyer can file again.
+  Otherwise a case never verified is dismissed (bond to the other side, never a split) and a verified case with no
+  ruling splits the escrow. **When the AI jury can't agree, nobody wins outright: the money splits.**
+- A split needs more than one juror: validators accept a leader's split only if their own reading is a split too. One
+  lead juror cannot force a split by striking more questions or fewer.
 - Appeal: GenLayer's own appeal of the ruling transaction during its finality window (a larger validator set runs the
   validation again).
 
 ## 8. Tests
 
 `pytest tests/direct` (genlayer-test): continue, revoke and escalate outcomes on real (redacted) AntSeed evidence;
-missing or unverifiable evidence; a non-existent Base transaction; lying gateways and RPCs; lying, malformed and
-disagreeing leaders; the hearing window; prompt injection in seller answers.
+missing or unverifiable evidence; a non-existent Base transaction; three bogus seller cases; outages (adjourned, never
+penalised); a DIFF AntSeed had not recorded; lying gateways and RPCs; lying, malformed, over- and under-striking
+leaders; the hearing window; prompt injection in seller answers; the offline command in the README.
 
 ## Safety
 

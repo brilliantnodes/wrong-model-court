@@ -4,14 +4,16 @@
 Throwaway accounts funded from Studio's faucet; keys in LIVE_KEY_DIR (default ~/.wmc-keys), never printed, never
 committed. Every transaction is written to examples/live-<tag>.json as it happens (redacted: no peer ids).
 
-    python tools/live.py <tag> [ds,gem,gpt,attack]          (in a venv from requirements-live.txt)
+    python tools/live.py <tag> [ds,gem,gpt,attack,fake3]    (in a venv from requirements-live.txt)
 
 Cases (tools/cases.local.json, see tools/cases.example.json; tests/fixtures/SOURCES.md):
   ds   the borderline DIFF (24 of 120 mismatched, p 0.0187): the validators' own models rule on 24 questions
   gem  a DIFF raised by the tokenizer pre-check: NOT_ELIGIBLE
   gpt  a clear DIFF (37 of 100): UPHELD by code at verification, no model needed
-  attack  the audit's C1 attack: the seller files a case citing a Base transaction that does not exist, to block the
-          buyer's refund; it must be dismissed (bond to the buyer), after which the buyer files the clear audit
+  attack  the first audit's C1 attack: the seller files a case citing a Base transaction that does not exist, to block
+          the buyer's refund; it must be dismissed (bond to the buyer), after which the buyer files the clear audit
+  fake3   the second audit's N1 attack: the seller files three such cases to use up the case limit; each is dismissed,
+          a fourth seller filing is refused, and the buyer still files the clear audit and is refunded
 """
 import hashlib
 import json
@@ -96,7 +98,7 @@ def drive(rec, key, role, addr, case):
 
 
 def run_case(rec, key, addr):
-    c = CASES["gpt" if key == "attack" else key]
+    c = CASES["gpt" if key in ("attack", "fake3") else key]
     b, s = f"{key}-buyer", f"{key}-seller"
     seller_addr = S.ACCTS[s][1].address
     peer_sha = hashlib.sha256(c["peer"].lower().encode()).hexdigest()
@@ -105,12 +107,15 @@ def run_case(rec, key, addr):
         return
     deal = row["result"]["deal"]
     cases = []
-    if key == "attack":
-        row = send(rec, key, s, addr, "file_case", [deal, c["cid"], BOGUS_TX, MIRROR], value=BOND)
-        if "case" not in done(row):
-            return
-        cases.append(("bogus", row["result"]["case"], b))
-        drive(rec, key, b, addr, row["result"]["case"])
+    if key in ("attack", "fake3"):
+        for n in range(1 if key == "attack" else 3):
+            row = send(rec, key, s, addr, "file_case", [deal, c["cid"], BOGUS_TX, MIRROR], value=BOND)
+            if "case" not in done(row):
+                return
+            cases.append((f"bogus{n + 1}", row["result"]["case"], b))
+            drive(rec, key, b, addr, row["result"]["case"])
+        if key == "fake3":  # a fourth seller filing must be refused: the seller's three filings are used up
+            send(rec, key, s, addr, "file_case", [deal, c["cid"], BOGUS_TX, MIRROR], value=BOND)
         filer = b
     else:
         filer = b if c["filer"] == "buyer" else s
@@ -130,7 +135,7 @@ def run_case(rec, key, addr):
 
 def main():
     tag = sys.argv[1]
-    keys = sys.argv[2].split(",") if len(sys.argv) > 2 else ["ds", "gem", "gpt", "attack"]
+    keys = sys.argv[2].split(",") if len(sys.argv) > 2 else ["ds", "gem", "gpt", "attack", "fake3"]
     rec = Record(ROOT / "examples" / f"live-{tag}.json", {"kind": "live", "tag": tag, "network": "studionet",
                                                           "code_sha256": hashlib.sha256(CODE.read_bytes()).hexdigest()})
     roles = ["deployer"] + [f"{k}-{r}" for k in keys for r in ("buyer", "seller")]

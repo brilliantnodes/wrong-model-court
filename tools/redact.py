@@ -8,7 +8,8 @@ are NOT kept in this repository: they name seller peer ids and node IP addresses
 
   * every 40-hex peer id (seller or buyer) becomes its first 8 characters followed by 32 zeros; public auditor
     addresses and contract addresses are kept;
-  * every IPv4 address except 127.0.0.1 becomes 0.0.0.0; seller display names and agent ids are blanked;
+  * every IPv4 address except 127.0.0.1 becomes 0.0.0.0; seller display names are blanked; AntSeed agent ids are
+    replaced by stand-ins (1001, 1002, ... in the order of the real ids), the same in every file and receipt;
   * signed preimages and other opaque base64 blobs are emptied; HTTP request and response bodies are decoded,
     redacted the same way and re-encoded (the seller's answers stay readable);
   * the hash chain is re-anchored so the court's checks still run: each summary's seller entry gets the SHA-256 of
@@ -32,6 +33,15 @@ HEX40 = re.compile(r"(?<![0-9a-fA-Fx])([0-9a-fA-F]{40})(?![0-9a-fA-F])")
 IPV4 = re.compile(r"\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b")
 KBF = "0x86b92dc48ef7c5a12de6e44409e83c8ef36657ff"
 MODEL_AUDITED = "0x9a4f8d1e4b94f34fe4401b1e08d52a400df320aaf9c6e156d12f096ec462e4ea"
+SERVICE_AUDITED = "0xed2e65d3c47e4aba869834afd5d2c8bc389b8d3b74b172738a8b09a8b561d020"
+AGENTS = {}  # real agent id (int) -> stand-in (int), filled by main() before anything is written
+
+
+def fake_agent(v) -> str:
+    try:
+        return str(AGENTS[int(v)])
+    except Exception:  # noqa: BLE001
+        return "0"
 
 
 def mask_id(h: str) -> str:
@@ -50,7 +60,7 @@ def redact_obj(o, key=""):
             if k in ("displayName",):
                 out[k] = "[redacted]"
             elif k == "agentId":
-                out[k] = "0"
+                out[k] = fake_agent(v)
             elif k == "bodyBase64" and isinstance(v, str):
                 try:
                     out[k] = base64.b64encode(redact_text(base64.b64decode(v).decode("utf-8")).encode("utf-8")).decode("ascii")
@@ -94,6 +104,16 @@ def main():
                         "test copy's. Original paths contain the full seller peer id; open publication.json inside the CID "
                         "to find them.", "files": []}
     receipts = {p.name[len("receipt-"):-len(".json")]: p for p in (src / "base").glob("receipt-*.json")}
+    real = set()
+    for cid_dir in (d for d in src.iterdir() if d.is_dir() and d.name.startswith("baf")):
+        pub = json.loads(read(cid_dir / "publication.json"))
+        for r in json.loads(read(cid_dir / pub["evidencePath"])).get("results") or []:
+            real.add(int(r["agentId"]))
+    for p in receipts.values():
+        for lg in json.loads(read(p))["result"]["logs"]:
+            if lg["address"].lower() == KBF and lg["topics"][0].lower() == SERVICE_AUDITED:
+                real.add(int(lg["topics"][1], 16))
+    AGENTS.update({a: 1001 + i for i, a in enumerate(sorted(real))})
     for cid_dir in sorted(d for d in src.iterdir() if d.is_dir() and d.name.startswith("baf")):
         cid = cid_dir.name
         pub = json.loads(read(cid_dir / "publication.json"))
@@ -150,11 +170,16 @@ def main():
             lg = dict(logs[0])
             assert lg["data"][2:66] == orig_summary_sha, "the receipt does not anchor this summary"
             lg["data"] = "0x" + sha(sum_bytes) + lg["data"][66:]
-            j["result"]["logs"] = [lg]
+            kept = [lg]  # ModelAudited first (log order does not matter to the court)
+            for x in j["result"]["logs"]:
+                if x["address"].lower() == KBF and x["topics"][0].lower() == SERVICE_AUDITED:
+                    x = dict(x, topics=[x["topics"][0], "0x%064x" % AGENTS[int(x["topics"][1], 16)]] + x["topics"][2:])
+                    kept.append(x)
+            j["result"]["logs"] = kept
             j["result"]["logsBloom"] = "0x" + "0" * 512
             rb = dump(j)
             write(dst / "base" / p.name, rb)
-            manifest["files"].append({"cid": cid, "role": "Base receipt (re-anchored: other logs dropped, evidence hash replaced)",
+            manifest["files"].append({"cid": cid, "role": "Base receipt (re-anchored: only the KBF audit logs kept, evidence hash and agent ids replaced)",
                                       "path": "base/" + p.name, "base_tx": tx, "original_evidence_hash": orig_summary_sha,
                                       "original_sha256": sha(read(p)), "redacted_sha256": sha(rb)})
     (dst / "MANIFEST.json").write_text(json.dumps(manifest, indent=1) + "\n")

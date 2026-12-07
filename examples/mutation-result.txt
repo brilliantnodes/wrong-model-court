@@ -1,3 +1,5 @@
+tools/mutate.py on contracts/wrong_model_court.py (code SHA-256 3f7c17207965d55fb6a19dbf91c3f4f6d9947e19f052122af3402e4aa5abddac), 07 Dec 2026 06:53 UTC, genlayer-test 0.29.2
+35 mutants kept from the first audit round (one retired with the endorsement rule) and 35 new ones for the second audit: its findings, and the auditor's 18 extra mutants (A6 and A7 now as "endorsement restored" mutants, since that rule was removed)
 caught  alpha comparison
 caught  margin dropped
 caught  baseline kept on strike
@@ -12,18 +14,52 @@ caught  no CID check
 caught  summary model hash unchecked
 caught  one RPC is enough
 caught  missing receipt not refused
+caught  missing outvotes a receipt (N8, auditor A1)
+caught  one missing RPC is proof (auditor A2)
+caught  two conflicting anchors accepted
+caught  publication from the first gateway only (N7)
+caught  recorded-verdict check off (M2)
+caught  unconfirmed report accepted (M2)
+caught  report verdict ignored (M2)
+caught  report by another auditor accepted (M2)
+caught  seller-file peer check removed (auditor A8)
+caught  calibration booleans accepted (auditor A18)
 caught  injection filter off
 caught  strike cap off
 caught  band ignored
 caught  outcome not compared
 caught  split accepted from anyone
-caught  split without endorsement
+caught  split accepted from an overturning validator (N2)
+caught  split accepted from an upholding validator (H1)
+caught  superset endorsement restored (N2)
+caught  one shared strike endorses (auditor A7)
+caught  verify NO_RULING accepted by any validator (auditor A10)
+caught  shortcut flag not compared at verification (auditor A15)
+caught  hearing evidence not compared with verified (auditor A9)
+caught  NOT_ELIGIBLE passes through a hearing (auditor A16)
+caught  IC: OVERTURNED reads revoke (auditor A13)
+caught  IC: INCONCLUSIVE reads continue (auditor A14)
+caught  IC: dismissal scored by role (N9)
+caught  IC: mandate id per deal (N9)
 caught  leader numbers not checked
 caught  shortcut may go to a model
 caught  verification not strict
 caught  unverified case splits
 caught  minimum bond off
 caught  buyer window not reopened
+caught  buyer's own dismissal also reopens (auditor A3)
+caught  dismissed bond returned to the filer (auditor A4)
+caught  verify extensions carried into the hearing (auditor A5)
+caught  verification after its window (auditor A11)
+caught  extension doubled (auditor A17)
+caught  case cap counts both sides (N1)
+caught  case cap off by one (auditor A12)
+caught  filings not counted
+caught  outage penalised (N3)
+caught  no attempt counts as an outage
+caught  model failure counted as an outage
+caught  adjourned bond to the other side
+caught  adjournment gives the buyer no time
 caught  hear without verification
 caught  hear after window
 caught  extensions unbounded
@@ -34,4 +70,4 @@ caught  bond to winner swapped
 caught  split rounding
 caught  buyer may file late
 caught  withdraw not zeroed
-36 of 36 mutants caught
+70 of 70 mutants caught

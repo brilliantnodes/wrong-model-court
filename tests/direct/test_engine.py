@@ -575,8 +575,11 @@ def test_a_split_is_accepted_only_with_an_independent_reading(E):
     mid = _ruled(E, [DS_BISMUTH])
     assert mid["code"] == "INCONCLUSIVE"
     assert E.agree(_ruled(E, [DS_BISMUTH, DS_PION]), mid)                                    # its own split
-    assert E.agree(_ruled(E, [DS_BISMUTH, DS_PION, DS_OPHIO]), mid)                          # endorses the bismuth strike
-    assert E.agree(_ruled(E, [DS_BISMUTH, DS_PION, DS_OPHIO] + EXTRA[:13]), mid)
+    assert E.agree(_ruled(E, [DS_PION]), mid)                                                # a split on another question
+    # N2 (under-striking): validators that overturn reject a cautious leader's split, even though they struck the
+    # leader's one question too; the leader rotates and the seller's win is not turned into a split
+    assert not E.agree(_ruled(E, [DS_BISMUTH, DS_PION, DS_OPHIO]), mid)
+    assert not E.agree(_ruled(E, [DS_BISMUTH, DS_PION, DS_OPHIO] + EXTRA[:13]), mid)
     assert not E.agree(_ruled(E, []), mid)                                                   # upholds: rejects
     assert not E.agree(_ruled(E, [DS_PION, DS_OPHIO, DS_ISO]), mid)                          # kept the bismuth question
     assert not E.agree(E.no_ruling("M_SCHEMA"), mid) and not E.agree(E.no_ruling("F_SELLER"), mid)
@@ -728,14 +731,40 @@ class FakeRPC:
 def test_rpc_quorum_two_agreeing_receipts(E):
     post = FakeRPC({u: (200, DS.receipt) for u in RPCS})
     rc = E.anchor_from_rpcs(post, DS.tx, DS.cid)
-    assert rc["code"] == "" and rc["block"] == 65796806 and post.calls == list(RPCS[:2])
+    assert rc["code"] == "" and rc["block"] == 65796806 and post.calls == list(RPCS)  # every RPC is asked
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2, 3), (2, 3, 0, 1), (0, 2, 1, 3), (3, 0, 2, 1)])
+def test_rpc_two_lagging_rpcs_never_outvote_two_with_the_receipt(E, order):
+    """N8: two RPCs answering "no such transaction" (a lagging node, a pruned index) and two returning the receipt:
+    the receipt wins, whichever RPCs answer first."""
+    answers = [(200, NULL_RECEIPT), (200, NULL_RECEIPT), (200, DS.receipt), (200, DS.receipt)]
+    post = FakeRPC({RPCS[i]: answers[k] for k, i in enumerate(order)})
+    rc = E.anchor_from_rpcs(post, DS.tx, DS.cid)
+    assert rc is not None and rc["code"] == "" and rc["block"] == 65796806
+
+
+def test_rpc_missing_with_one_receipt_is_no_answer_not_no_such_transaction(E):
+    """Three RPCs say missing, one returns the receipt: not proof that the transaction does not exist (F_RECEIPT)."""
+    for pos in range(4):
+        answers = {u: (200, NULL_RECEIPT) for u in RPCS}
+        answers[RPCS[pos]] = (200, DS.receipt)
+        assert E.anchor_from_rpcs(FakeRPC(answers), DS.tx, DS.cid) is None
+
+
+def test_rpc_two_different_anchors_each_with_a_quorum_is_no_answer(E):
+    j = json.loads(DS.receipt)
+    j["result"]["logs"][0]["data"] = "0x" + "11" * 32 + j["result"]["logs"][0]["data"][66:]
+    fake = json.dumps(j).encode()
+    post = FakeRPC({RPCS[0]: (200, fake), RPCS[1]: (200, DS.receipt), RPCS[2]: (200, DS.receipt), RPCS[3]: (200, fake)})
+    assert E.anchor_from_rpcs(post, DS.tx, DS.cid) is None
 
 
 def test_rpc_quorum_one_lying_rpc_is_outvoted(E):
     j = json.loads(DS.receipt)
     j["result"]["logs"][0]["data"] = "0x" + "11" * 32 + j["result"]["logs"][0]["data"][66:]
     fake = json.dumps(j).encode()
-    post = FakeRPC({RPCS[0]: (200, fake), RPCS[1]: (200, DS.receipt), RPCS[2]: (200, DS.receipt), RPCS[3]: (200, fake)})
+    post = FakeRPC({RPCS[0]: (200, fake), RPCS[1]: (200, DS.receipt), RPCS[2]: (200, DS.receipt), RPCS[3]: (500, b"")})
     rc = E.anchor_from_rpcs(post, DS.tx, DS.cid)
     assert rc["evidence_hash"] == E.parse_receipt(DS.receipt, DS.tx, DS.cid)["evidence_hash"]
 
@@ -783,24 +812,143 @@ def test_verify_well_formed_rejects(E, r):
         E.verify_well_formed(r)
 
 
-def test_inconclusive_needs_an_inconclusive_reading_or_an_endorsement_of_every_strike(E):
-    """H1: the leader strikes a question the authors call correct (Jack Ryan) and lands on the split; a validator
-    whose own model upholds rejects it, and so does one that struck other questions but not that one."""
+def test_inconclusive_needs_an_inconclusive_reading(E):
+    """H1 (over-striking): the leader strikes a question the authors call correct (Jack Ryan) and lands on the split; a
+    validator whose own model upholds rejects it. N2 (under-striking): a validator whose own reading overturns
+    rejects too, even one that struck the leader's questions itself. Only a validator that reaches a split accepts."""
     jack = _ruled(E, [DS_JACK])
     assert jack["code"] == "INCONCLUSIVE"
     assert not E.agree(_ruled(E, []), jack)
-    assert not E.agree(_ruled(E, [DS_BISMUTH, DS_PION, DS_OPHIO]), jack)       # OVERTURNED but never struck Jack Ryan
-    assert E.agree(_ruled(E, [DS_JACK, DS_BISMUTH, DS_PION]), jack)           # endorses the strike
+    assert not E.agree(_ruled(E, [DS_BISMUTH, DS_PION, DS_OPHIO]), jack)       # OVERTURNED, never struck Jack Ryan
+    assert not E.agree(_ruled(E, [DS_JACK, DS_BISMUTH, DS_PION]), jack)       # OVERTURNED, struck Jack Ryan too
     assert E.agree(_ruled(E, [DS_BISMUTH]), jack)                              # its own reading is the split too
 
 
+def test_a7_one_shared_strike_is_not_an_endorsement(E):
+    """Auditor's distinguishing case: leader {bismuth, Jack Ryan} (split); validator {bismuth, pion, fern} (overturn,
+    kept Jack Ryan). Rejected (an "any shared strike" or "superset" rule would differ on related cases)."""
+    lead = _ruled(E, [DS_BISMUTH, DS_JACK])
+    assert lead["code"] == "INCONCLUSIVE"
+    assert not E.agree(_ruled(E, [DS_BISMUTH, DS_PION, DS_OPHIO]), lead)
+
+
+def test_empty_strike_set_split_is_not_vacuously_endorsed(E):
+    """N2: a leader INCONCLUSIVE with no strikes (possible when zero strikes is already knife-edge) is not accepted by
+    validators whose own reading is decisive."""
+    leader = {"decision": "RULED", "code": "INCONCLUSIVE", "anchor": {"a": 1}, "facts": {"f": 1, "disputed": [0, 1, 2]},
+              "struck": [], "struck_ids": [], "reasons": []}
+    for code in ("OVERTURNED", "UPHELD"):
+        assert E.agree(dict(leader, code=code, struck=[0, 1], struck_ids=["x", "y"]), leader) is False
+    assert E.agree(dict(leader, struck=[1], struck_ids=["y"]), leader) is True
+
+
+def test_a_split_by_a_validator_that_upholds_with_more_strikes_is_rejected(E):
+    """Striking an unstable reference question lowers the baseline: {bismuth, mica} upholds although it includes
+    the leader's bismuth strike. Such a validator rejects the split (it would have endorsed it under the old rule)."""
+    mid, up = _ruled(E, [DS_BISMUTH]), _ruled(E, [DS_BISMUTH, DS_MICA])
+    assert up["code"] == "UPHELD" and not E.agree(up, mid)
+
+
 def test_internet_court_decision_mapping(E):
-    deal = {"id": 3, "paid": [], "state": "REFUNDED"}
+    deal = {"id": 3, "paid": [], "state": "REFUNDED", "model": DS.model, "epoch": 34, "peer_sha256": DS.peer_sha}
     base = {"id": 1, "cid": DS.cid, "tx": DS.tx, "closed_at": 29944387, "ruling": {"struck_ids": ["a"]}}
-    assert E.internet_court_decision(deal, dict(base, state="CLOSED", outcome="UPHELD"))["decision"] == "revoke"
-    assert E.internet_court_decision(deal, dict(base, state="CLOSED", outcome="OVERTURNED"))["decision"] == "continue"
+    up = E.internet_court_decision(deal, dict(base, state="CLOSED", outcome="UPHELD"))
+    over = E.internet_court_decision(deal, dict(base, state="CLOSED", outcome="OVERTURNED"))
+    assert (up["decision"], up["score"]) == ("revoke", 0) and (over["decision"], over["score"]) == ("continue", 100)
     d = E.internet_court_decision(deal, dict(base, state="CLOSED", outcome="INCONCLUSIVE"))
-    assert d["decision"] == "escalate" and d["mandateId"] == "wmc-deal-3" and d["issuedAt"] == "2026-12-07T17:07Z"
-    assert d["trustLevel"] == "Adjudicated" and d["reviewedActionIds"] == [DS.cid, DS.tx]
-    assert E.internet_court_decision(deal, dict(base, state="DISMISSED", outcome="NE_NOT_DIFF"))["decision"] == "continue"
-    assert E.internet_court_decision(deal, dict(base, state="FILED", closed_at=0))["decision"] == "pending"
+    mid = "wmc-deepseek-v4-pro-epoch-34-" + DS.peer_sha[:12]
+    assert d["decision"] == "escalate" and d["score"] == 50 and d["mandateId"] == mid and d["issuedAt"] == "2026-12-07T17:07Z"
+    assert "already been executed" in d["reasoning"]
+    assert d["trustLevel"] == "Adjudicated" and d["reviewedActionIds"] == [DS.cid, DS.tx] and d["dealId"] == 3
+    for role in ("BUYER", "SELLER"):  # N9: a dismissal is no ruling on the merits, whoever filed
+        x = E.internet_court_decision(deal, dict(base, state="DISMISSED", outcome="NE_RECEIPT", role=role))
+        assert (x["decision"], x["score"]) == ("continue", 50)
+    a = E.internet_court_decision(deal, dict(base, state="ADJOURNED", outcome="OUTAGE"))
+    assert (a["decision"], a["score"]) == ("continue", 50) and "outage" in a["reasoning"]
+    pend = E.internet_court_decision(deal, dict(base, state="FILED", closed_at=0))
+    assert pend["decision"] == "pending" and pend["score"] == 50 and pend["issuedAt"] == ""
+    # the CLI's review input uses the same mandate id
+    assert E.mandate_id(DS.model, 34, DS.peer_sha) == mid
+
+
+# ------------------------------------------------------------------ AntSeed's recorded verdict (M2), calibration booleans
+
+
+def test_calibration_booleans_are_not_readable_answers(E):
+    """A18: True/False are not 0/1 match values; such an item counts as unreadable (left out of selfTotal)."""
+    calib = [{"matches": [1]}, {"matches": [0]}, {"matches": [True]}, {"matches": [False]}, {"matches": [1, False]},
+             {"matches": [None]}, {"matches": []}, {}]
+    ok, bad = E.calibration_flags(calib)
+    assert ok == [1, 1, 0, 0, 0, 0, 0, 0] and bad == [0, 1, 0, 0, 0, 0, 0, 0]
+
+
+@pytest.mark.parametrize("key,agent,rec", [("ds", 1001, [2, 2, 2]), ("gem", 1001, [2, 2, 2]), ("gpt", 1002, [2, 2, 2])])
+def test_real_receipts_carry_antseeds_recorded_report(E, key, agent, rec):
+    """Every real audit used here is the transaction whose report made DIFF AntSeed's recorded verdict (2 of 2
+    auditors). Agent ids are stand-ins in the redacted copies."""
+    c = CASES[key]
+    rc = E.parse_receipt(c.receipt, c.tx, c.cid)
+    res = [r for r in c.summary()["results"] if r["peerId"] == c.peer][0]
+    assert int(res["agentId"]) == agent
+    assert rc["audited"][f"{agent}:{E.norm_hash(res['serviceHash'])}"] == rec
+    assert E.recorded(res, rc["audited"]) == ("", "2/2")
+
+
+def _with_report(case, verdict=2, reports=2, required=2, auditor=None, model=None, drop=False):
+    j = json.loads(case.receipt)
+    for lg in j["result"]["logs"]:
+        if lg["topics"][0].lower() != SERVICE_AUDITED_TOPIC:
+            continue
+        if drop:
+            lg["topics"][0] = "0x" + "9" * 64
+            continue
+        d = lg["data"][2:]
+        words = [d[i * 64:(i + 1) * 64] for i in range(5)]
+        if model:
+            words[0] = model
+        words[1], words[3], words[4] = "%064x" % verdict, "%064x" % reports, "%064x" % required
+        lg["data"] = "0x" + "".join(words)
+        if auditor:
+            lg["topics"][3] = "0x" + "0" * 24 + auditor
+    return json.dumps(j).encode()
+
+
+SERVICE_AUDITED_TOPIC = "0xed2e65d3c47e4aba869834afd5d2c8bc389b8d3b74b172738a8b09a8b561d020"
+
+
+@pytest.mark.parametrize("kw,ok", [({}, True), ({"reports": 1}, False), ({"verdict": 1}, False), ({"verdict": 3}, False),
+                                   ({"required": 0, "reports": 0}, False), ({"reports": 3}, True),
+                                   ({"auditor": "ab" * 20}, False), ({"model": "cd" * 32}, False), ({"drop": True}, False)])
+def test_recorded_verdict_check(E, kw, ok):
+    """M2: the cited transaction must be the one whose ServiceAudited report made DIFF AntSeed's recorded verdict for
+    this seller (DIFF, reports >= required), from the same auditor and model as the ModelAudited event."""
+    raw = _with_report(DS, **kw)
+    rc = E.parse_receipt(raw, DS.tx, DS.cid)
+    assert rc["code"] == ""
+    res = [r for r in DS.summary()["results"] if r["peerId"] == DS.peer][0]
+    assert (E.recorded(res, rc["audited"])[0] == "") is ok
+
+
+def test_recorded_check_needs_the_sellers_own_agent(E):
+    rc = E.parse_receipt(DS.receipt, DS.tx, DS.cid)
+    res = dict([r for r in DS.summary()["results"] if r["peerId"] == DS.peer][0])
+    assert E.recorded(dict(res, agentId="1002"), rc["audited"])[0] == "NE_NOT_RECORDED"
+    assert E.recorded(dict(res, serviceHash="0x" + "11" * 32), rc["audited"])[0] == "NE_NOT_RECORDED"
+    assert E.recorded(dict(res, agentId="not a number"), rc["audited"])[0] == "NE_NOT_RECORDED"
+    assert E.recorded(res, {})[0] == "NE_NOT_RECORDED"
+
+
+def test_gather_refuses_an_unrecorded_diff(E):
+    """Through the contract's own evidence path: one auditor's DIFF that AntSeed had not yet recorded (1 of 2
+    reports) is not eligible; the SAME seller of the same audit is NE_NOT_DIFF (checked first)."""
+    def run(case, receipt):
+        files = {f"https://gateway.pinata.cloud/ipfs/{case.cid}/{p}": b for p, b in case.files.items()}
+        get = lambda url: (200, files[url]) if url in files else (404, b"")  # noqa: E731
+        post = lambda url, body: (200, receipt)  # noqa: E731
+        case_in = {"cid": case.cid, "tx": case.tx, "peer_sha256": case.peer_sha, "model": case.model, "epoch": 34, "mirror": ""}
+        return E.gather_evidence(case_in, post, get)
+    g = run(DS, _with_report(DS, reports=1))
+    assert g["result"]["code"] == "NE_NOT_RECORDED" and "1 of the 2" in g["result"]["detail"]
+    ok = run(DS, DS.receipt)
+    assert "ev" in ok and ok["anchor"]["recorded"] == "2/2"
+    assert run(GPT_SAME, GPT.receipt)["result"]["code"] == "NE_NOT_DIFF"

@@ -65,6 +65,9 @@ tr.q.on .toggle{background:var(--gold);color:var(--ink);border-color:var(--gold)
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font:13px/1.5 "JetBrains Mono",monospace;color:#d9e1f2}
 footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
 .fine{color:var(--muted);font-size:.78rem}
+.readbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.readbox input{width:6em;font:600 1rem "JetBrains Mono",monospace;background:var(--ink3);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
 .disclaimer{border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:10px 14px;display:inline-block;font-size:.88rem;margin-top:22px}
 @media (max-width:800px){.cols,.outcomes{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}.dots{grid-template-columns:repeat(20,1fr)}td.qt{max-width:none}}
 </style>
@@ -74,7 +77,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
   <div class="wrap">
     <div class="kicker">Brilliant Nodes · GenLayer Intelligent Contract · test network</div>
     <h1>Wrong Model Court</h1>
-    <p class="lede">An appeal court for AI "wrong model" verdicts. Independent AI validators re-check an auditor's questions one by one, strike the unfair ones, rerun the auditor's own maths, and pay out a held payment to whoever the evidence supports.</p>
+    <p class="lede">An appeal court for AI "wrong model" verdicts. GenLayer validators each ask their own AI to re-check an auditor's questions one by one, strike the unfair ones, rerun the auditor's own maths, and pay out a held payment to whoever the evidence supports.</p>
     <div class="cols">
       <div class="card"><span class="tag t-red">The problem</span>
         <h3>A label with no remedy</h3>
@@ -94,7 +97,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
   <div class="wrap">
     <h2>How a case runs</h2>
     <div class="steps">
-      <div class="step"><h3>Check the records</h3><p class="note">The auditor's record on the public blockchain names a fingerprint for its files. Every file must match it, and two independent blockchain gateways must agree. Records that don't exist: case thrown out, filer loses the deposit.</p></div>
+      <div class="step"><h3>Check the records</h3><p class="note">The auditor's record on the public blockchain names a fingerprint for its files. Every file must match it, at least two blockchain gateways must agree, and the record must show AntSeed really recorded the verdict (two auditors agreed). Records that don't exist: case thrown out, filer loses the deposit. Gateways down the whole time: case set aside, nobody loses anything.</p></div>
       <div class="step"><h3>Can it be appealed?</h3><p class="note">Only "wrong model" verdicts from the trivia questions, and only if the court gets the auditor's own numbers exactly. A verdict no ruling could change is upheld right there.</p></div>
       <div class="step"><h3>Rule each question</h3><p class="note">Each validator's own AI says fair or unfair for every mismatch. It is never asked which AI the seller runs.</p></div>
       <div class="step"><h3>Rerun and pay</h3><p class="note">Code reruns the auditor's test without the unfair questions. Paying one side everything needs several validators to agree; otherwise the money splits.</p></div>
@@ -139,6 +142,12 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
     <p class="note" id="contract-line"></p>
     <p id="live-intro"></p>
     <div style="overflow-x:auto"><table class="live" id="livetable"><thead><tr><th>Real audit</th><th>What happened</th><th>Transaction</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="live-note"></p>
+    <h3 style="margin-top:36px">Read a case live</h3>
+    <p class="note">This asks GenLayer Studio for a case on the final contract, straight from your browser (a free read: no wallet, no account), and shows the court's decision in plain words and in the Internet Court decision format.</p>
+    <div class="readbox"><label for="rc-case">Case number</label> <input id="rc-case" type="number" min="0" step="1" value="0" inputmode="numeric">
+      <button class="btn" id="rc-go">Read from GenLayer Studio</button></div>
+    <div id="rc-out" class="card" style="margin-top:14px;display:none"></div>
     <h3 style="margin-top:36px">How different AI models read the same 24 questions</h3>
     <p class="note" id="jury-intro"></p>
     <div style="overflow-x:auto"><table class="live" id="jurytable"><thead><tr><th>AI model (test-network validator)</th><th>Questions struck</th><th>Bismuth question</th><th>Outcome alone</th><th>Transaction</th></tr></thead><tbody></tbody></table></div>
@@ -154,7 +163,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
       <div class="card"><span class="tag t-gold">Too close to call</span><p>A single question decides it, or the jury is not decisive. <b>The payment is split.</b></p></div>
     </div>
     <p style="margin-top:22px;font-size:1.15rem"><b>When the AI jury can't agree, nobody wins outright: the money splits.</b></p>
-    <p class="note">Paying everything to one side needs several validators to reach that answer on their own reading. A split needs more than one juror too: the others must reach the split themselves, or must have found every question the lead juror struck unfair as well. A hearing where no agreement forms within an hour ends in the split. A case whose records never check out is thrown out instead, never split. Audits that flagged a seller for other reasons (how it counts words, whether it repeats text back) have no answers to re-check: the case is dismissed.</p>
+    <p class="note">Paying everything to one side needs several validators to reach that answer on their own reading. A split needs more than one juror too: the others must reach the split themselves. So one lead juror can't force a split, either by striking more questions or by striking fewer. A hearing where no agreement forms within an hour ends in the split. A case whose records never check out is thrown out instead, never split, and one stopped only by gateway outages is set aside with the deposit returned. Each side can file at most three cases per deal, so a seller's cases can never use up the buyer's. Audits that flagged a seller for other reasons (how it counts words, whether it repeats text back) have no answers to re-check: the case is dismissed.</p>
   </div>
 </section>
 
@@ -213,9 +222,9 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
   function cdf(k, n, p) { if (k < 0) return 0; if (k >= n) return 1; var s = 0; for (var i = 0; i <= k; i++) s += Math.exp(logpmf(i, n, p)); return Math.min(1, s); }
   function cpUpper(k, n, conf) { if (n <= 0 || k >= n) return 1; var lo = 0, hi = 1; for (var i = 0; i < 100; i++) { var m = (lo + hi) / 2; if (cdf(k, n, m) > 1 - conf) lo = m; else hi = m; } return (lo + hi) / 2; }
   function rerun(struck) {
-    var k = struck.length, bad = 0;
-    struck.forEach(function (j) { bad += C.calib_bad[D[j].i]; });
-    var h = F.h - k, n = F.n - k, sh = F.self_h - bad, sn = F.self_n - k;
+    var k = struck.length, bad = 0, read = 0;  // a struck question leaves the baseline only if its calibration answer was readable
+    struck.forEach(function (j) { bad += C.calib_bad[D[j].i]; read += C.calib_ok[D[j].i]; });
+    var h = F.h - k, n = F.n - k, sh = F.self_h - bad, sn = F.self_n - read;
     var p0 = cpUpper(sh, sn, CONF), p = sf(h, n, p0);
     var pPlus = (h >= 1 && n >= 2) ? sf(h - 1, n - 1, p0) : 1, pMinus = k >= 1 ? sf(h + 1, n + 1, p0) : p;
     var out = pPlus < ALPHA ? "UPHELD" : ((pMinus >= ALPHA && p >= ALPHA) ? "OVERTURNED" : "INCONCLUSIVE");
@@ -289,14 +298,18 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
   });
   if (!dsFinal) $("b-live").style.display = "none";
   var names = {ds: "Borderline: 24 of 120 marked wrong (seller " + C.seller + "…)", gem: "Flagged for word counting (seller " + W.cases.gem.seller + "…)",
-    gpt: "Clear: 37 of 100 wrong (seller " + W.cases.gpt.seller + "…)", attack: "Attack: a case citing a record that does not exist, then the real audit"};
+    gpt: "Clear: 37 of 100 wrong (seller " + W.cases.gpt.seller + "…)", attack: "Attack: a case citing a record that does not exist, then the real audit",
+    fake3: "Attack: three fake cases to use up the case limit, then the real audit"};
   var K = W.contract || {};
   $("contract-line").innerHTML = K.address ? "Final contract on GenLayer Studio (GenLayer's test network): <a class=mono href=\"" + ex + "/address/" + K.address + "\">" +
     K.address.slice(0, 12) + "…</a>, code fingerprint <span class=mono>" + String(K.code_sha256).slice(0, 12) + "…</span> (the file in the repository)." : "";
-  $("live-intro").textContent = live.length ? "Recorded results of the final contract. For a decision on the questions, the lead validator's AI ruled and other validators re-checked the records and the arithmetic and reached the same outcome with their own AI. Records checks need no AI. Every attempt, including earlier versions of the rules, is in PROGRESS.md." :
+  $("live-intro").textContent = live.length ? "Recorded results of the final contract. For a decision on the questions, the lead validator's AI ruled, and other validators re-checked the records and the arithmetic and reached the same outcome with their own AI. Records checks need no AI. Every attempt, including earlier versions of the rules, is in PROGRESS.md." :
     "Live runs are recorded in PROGRESS.md.";
+  $("live-note").textContent = W.live_note || "";
   function plain(r) {
     if (r.code === "NE_RECEIPT") return ["Dismissed: the cited blockchain record does not exist. The seller's deposit went to the buyer.", r.code];
+    if (r.code === "NE_NOT_RECORDED") return ["Dismissed: AntSeed had not recorded this verdict (a second auditor had not agreed).", r.code];
+    if (r.outcome === "ADJOURNED") return ["Set aside: gateways were down the whole time. Deposit returned; the buyer can file again.", "ADJOURNED"];
     if (r.code === "NE_NOT_QUESTIONS") return ["Dismissed: flagged for word counting, nothing to re-check.", r.code];
     if (r.by_code) return ["Verdict upheld at the records check: no ruling on any question could change it. Buyer refunded.", "UPHELD by code"];
     if (r.outcome === "OVERTURNED") return ["Verdict overturned: " + (r.rerun ? r.rerun.k + " of " + D.length + " questions found unfair. " : "") + "Seller paid.", "OVERTURNED"];
@@ -317,7 +330,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
   var models = {}; J.forEach(function (r) { models[r.model] = 1; });
   $("jury-intro").textContent = J.length ? ("We sent the court's exact question sheet to " + J.length + " test-network validators, which ran " + Object.keys(models).length + " different AI models (a measurement contract, not the court). " +
     ok.length + " gave a usable answer. They disagree a lot on how many questions are unfair, from none to " + Math.max.apply(null, ok.map(function (r) { return r.struck.length; })) +
-    ", but " + withB.length + " of the " + ok.filter(function (r) { return r.struck.length; }).length + " that struck anything struck the bismuth question. That is why, in the court, paying one side needs several validators to reach the answer on their own, and a split needs other jurors to back every struck question.") : "";
+    ", but " + withB.length + " of the " + ok.filter(function (r) { return r.struck.length; }).length + " that struck anything struck the bismuth question. That is why, in the court, every outcome, the split included, needs several validators to reach it on their own.") : "";
   J.forEach(function (r) {
     var tr = document.createElement("tr");
     tr.innerHTML = "<td>" + esc(r.model) + "</td><td class=mono>" + (r.code ? "no usable answer" : r.struck.length + " of " + D.length) + "</td><td>" +
@@ -326,8 +339,69 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
     jb.appendChild(tr);
   });
   $("fine").innerHTML = "Fine print. Evidence: IPFS <span class=mono>" + C.cid + "</span>, Base transaction <span class=mono>" + C.base_tx.slice(0, 18) + "…</span>, block " +
-    C.block + ", on-chain evidence hash <span class=mono>" + C.evidence_hash.slice(0, 16) + "…</span>. Test: baseline p0 is the one-sided Clopper-Pearson upper bound (" +
+    C.block + ", on-chain evidence hash <span class=mono>" + C.evidence_hash.slice(0, 16) + "…</span> (the redacted test copy in the repository is re-anchored to <span class=mono>" +
+    C.test_copy_evidence_hash.slice(0, 16) + "…</span>; tests/fixtures/MANIFEST.json lists both). Test: baseline p0 is the one-sided Clopper-Pearson upper bound (" +
     CONF + ") of the reference's calibration mismatch rate (" + F.self_h + "/" + F.self_n + "); chance = P(X ≥ wrong | Binomial(read answers, p0)); \"wrong model\" when below " + ALPHA + ".";
+  // ---- read a case live: a GenLayer read call (gen_call) through Studio's public JSON-RPC, encoded by hand
+  function uleb(n, out) { n = BigInt(n); do { var b = Number(n & 0x7Fn); n >>= 7n; if (n > 0n) b |= 0x80; out.push(b); } while (n > 0n); }
+  function utf8(s) { return Array.from(new TextEncoder().encode(s)); }
+  function call(method, args) { // calldata {"": method, "args": [whole numbers]}, keys sorted
+    var out = []; uleb((2n << 3n) | 6n, out);
+    uleb(0, out); var m = utf8(method); uleb((BigInt(m.length) << 3n) | 4n, out); out.push.apply(out, m);
+    var k = utf8("args"); uleb(k.length, out); out.push.apply(out, k); uleb((BigInt(args.length) << 3n) | 5n, out);
+    args.forEach(function (a) { uleb((BigInt(a) << 3n) | 1n, out); });
+    return out;
+  }
+  function rlpLen(n, off) { if (n < 56) return [off + n]; var h = []; while (n > 0) { h.unshift(n & 255); n = Math.floor(n / 256); } return [off + 55 + h.length].concat(h); }
+  function rlpBytes(b) { return (b.length === 1 && b[0] < 0x80) ? b : rlpLen(b.length, 0x80).concat(b); }
+  function rlpList(items) { var p = []; items.forEach(function (i) { p = p.concat(rlpBytes(i)); }); return rlpLen(p.length, 0xc0).concat(p); }
+  function hex(b) { return b.map(function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join(""); }
+  function unhex(h) { var o = []; for (var i = 0; i < h.length; i += 2) o.push(parseInt(h.substr(i, 2), 16)); return o; }
+  function decode(bytes) {
+    var i = 0, td = new TextDecoder();
+    function u() { var r = 0n, s = 0n, b; do { b = bytes[i++]; if (b === undefined) throw new Error("short"); r |= BigInt(b & 0x7f) << s; s += 7n; } while (b & 0x80); return r; }
+    function num(n) { return (n <= 9007199254740991n && n >= -9007199254740991n) ? Number(n) : n.toString(); }
+    function take(n) { var b = bytes.slice(i, i + n); i += n; return b; }
+    function v() {
+      var x = u(), t = Number(x & 7n), n = x >> 3n;
+      if (t === 0) { if (n < 3n) return [null, false, true][Number(n)]; if (n === 3n) return "0x" + hex(take(20)); throw new Error("bad value"); }
+      if (t === 1) return num(n);
+      if (t === 2) return num(-n - 1n);
+      if (t === 3) return "0x" + hex(take(Number(n)));
+      if (t === 4) return td.decode(new Uint8Array(take(Number(n))));
+      if (t === 5) { var a = []; for (var j = 0n; j < n; j++) a.push(v()); return a; }
+      if (t === 6) { var o = {}; for (var q = 0n; q < n; q++) { var key = td.decode(new Uint8Array(take(Number(u())))); o[key] = v(); } return o; }
+      throw new Error("bad type");
+    }
+    return v();
+  }
+  function read(method, args) {
+    var body = {jsonrpc: "2.0", id: 1, method: "gen_call", params: [{type: "read", to: K.address, from: "0x0000000000000000000000000000000000000001",
+      data: "0x" + hex(rlpList([call(method, args), [0]])), transaction_hash_variant: "latest-nonfinal"}]};
+    return fetch(W.rpc, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || j.error || typeof j.result !== "string") throw new Error((j && j.error && j.error.message) || "no answer"); return decode(unhex(j.result.replace(/^0x/, ""))); });
+  }
+  var STATES = {FILED: "filed, records not yet checked", VERIFIED: "records checked, waiting for the jury", CLOSED: "closed", DISMISSED: "dismissed", ADJOURNED: "set aside after an outage"};
+  var OUT = {UPHELD: "verdict upheld: the buyer was refunded", OVERTURNED: "verdict overturned: the seller was paid", INCONCLUSIVE: "too close to call: the money was split"};
+  var dsCase = finals.filter(function (r) { return r.case === "ds"; })[0];
+  if (dsCase && dsCase.case_id !== undefined && dsCase.case_id !== null) $("rc-case").value = dsCase.case_id;
+  $("rc-go").addEventListener("click", function () {
+    var n = parseInt($("rc-case").value, 10), box = $("rc-out");
+    box.style.display = "block";
+    if (!(n >= 0) || !K.address) { box.textContent = "Enter a case number (0 or more)."; return; }
+    box.textContent = "Asking GenLayer Studio…";
+    Promise.all([read("get_case", [n]), read("internet_court_summary", [n])]).then(function (res) {
+      var c = res[0], ic = res[1], why = OUT[c.outcome] || (c.state === "DISMISSED" ? "no ruling on the merits; the filer's deposit went to the other side" :
+        (c.state === "ADJOURNED" ? "no ruling; the deposit went back to the filer" : ""));
+      box.innerHTML = "<p><b>Case " + n + "</b>, filed by the " + esc(String(c.role).toLowerCase()) + " citing the " + esc(String(c.model)) + " audit: " +
+        esc(STATES[c.state] || c.state) + (why ? ". " + esc(why.charAt(0).toUpperCase() + why.slice(1)) + "." : ".") + "</p><p>Internet Court decision: <b class=mono>" + esc(ic.decision) +
+        "</b> (score " + esc(ic.score) + "). " + esc(ic.reasoning) + "</p><details><summary>Raw record from Studio (fine print)</summary><pre>" +
+        esc(JSON.stringify({case: c, internet_court: ic}, null, 1)) + "</pre></details>";
+    }).catch(function (e) {
+      box.textContent = "Could not read case " + n + " from GenLayer Studio (" + e.message + "). The recorded results above are from the same contract.";
+    });
+  });
   render();
 })();
 </script>

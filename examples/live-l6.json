@@ -1,4 +1,5 @@
 {
+ "studio_refs": "Studio references redacted (tools/redact_examples.py): the public Studio records of this early run hold copies of the public evidence, including full seller ids, so every Studio transaction hash and address here is replaced by sha256 of its lower-case text. Results and counts are unchanged.",
  "kind": "live",
  "tag": "l6",
  "network": "studionet",
@@ -7,8 +8,8 @@
   {
    "case": "-",
    "step": "deploy",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0xefcc2bdf83bca3f4dbb7a9e1a739111e17ad67a98b7f85a4ecb74c6e3089233c",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:3fa7eedb92deaf61c9005e4583a50677b5e396667c12f8be3957bd5db9e34eb1",
    "status": "ACCEPTED",
    "execution": "SUCCESS"
   },
@@ -16,8 +17,8 @@
    "case": "gpt",
    "step": "open_deal",
    "role": "gpt-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x033293388398748b85ed9d7bf56aed59565b0c624a91a28c4aa0b2cc37b47807",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:eab6a854b0a30dcdfea99a7f5339c52f4a3b963bc57cd0cb9213af57ed443884",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "5000000000000000000",
@@ -26,11 +27,11 @@
     "release_at": 29944405
    },
    "votes": {
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
-    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
-    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+    "sha256:e96517138862a46620818ce619128a9edb4a2f52d99abcb7105ad447a81df349": "agree",
+    "sha256:812ff4ed1d52e22424bd5933c6f2108e4095a71baeb107cbd421969831c908f1": "idle",
+    "sha256:9babded7e805eeb66c4113ce9fb01e6a16f3260efe82a3a0de8c78b5d88f9dbf": "agree",
+    "sha256:905a6ad27b56961be4eee46459ab7764fac09ce51a82f69fce4ea6cfe124dbe7": "agree",
+    "sha256:2011c379fadf8483ab4a9237e342bb495c2a25695b7aacc438209e67aac7e81b": "idle"
    },
    "at": "2026-12-06 17:25:54"
   },
@@ -38,8 +39,8 @@
    "case": "gem",
    "step": "open_deal",
    "role": "gem-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x7d5a7f06e31b1ab70a0a7897ce04b9f6f8b4dc0d3cf76f057af6d518422c79b3",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:262ec1232b5be3b55a555c0db762de632c0e1b637e9f76f2f14bfd0f3c460a3c",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "5000000000000000000",
@@ -48,11 +49,11 @@
     "release_at": 29944405
    },
    "votes": {
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
-    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
-    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
-    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+    "sha256:e96517138862a46620818ce619128a9edb4a2f52d99abcb7105ad447a81df349": "agree",
+    "sha256:f3df15712ec7b537a7ef3549d279a11ad3148a37a0ea35b629abbea25beb2913": "agree",
+    "sha256:246e0d98be4dea89bec6c58a78e7f41c168fcf34c2226dcc10e7172804f2ad63": "agree",
+    "sha256:79597529c9c7145ba2e392ea7b19b67c63a8ea22a2b4b723caca0669d83da507": "agree",
+    "sha256:2011c379fadf8483ab4a9237e342bb495c2a25695b7aacc438209e67aac7e81b": "idle"
    },
    "at": "2026-12-06 17:25:54"
   },
@@ -60,8 +61,8 @@
    "case": "ds",
    "step": "open_deal",
    "role": "ds-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x5e1b5c1ed817f3d26ed9e17f737b8aed03ef55f21916bb58db2672f9a73e579c",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:c8e82782348d28ee247cede1acf809eb0f83f238563873e6ce32f0522aea18dd",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "5000000000000000000",
@@ -70,11 +71,11 @@
     "release_at": 29944405
    },
    "votes": {
-    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
-    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
-    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
-    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
-    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+    "sha256:36770ae2fd6ac1c9db69e99fca7a4dbf5b2de0b3531bd9a8341602d0371dc7e4": "agree",
+    "sha256:7c957e3473b9259cc303f7b3b651c54539f63db2184c1aaa389c851a66c5d5bc": "agree",
+    "sha256:a0594cfe9c6b8d5a6ebe8c6a07501394d3fa5de746f6cdbd98de019e8f812d20": "agree",
+    "sha256:29b6d1dd545c76fea609557c71845eb96e821c812a97a449ed89aa751b273c49": "idle",
+    "sha256:79597529c9c7145ba2e392ea7b19b67c63a8ea22a2b4b723caca0669d83da507": "agree"
    },
    "at": "2026-12-06 17:25:54"
   },
@@ -82,8 +83,8 @@
    "case": "gem",
    "step": "file_case",
    "role": "gem-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x89bae9b5b724d59688c3740ab65eba59cc8b02d2b0319f775cccf3b3f0387149",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:59e201ef61e7e7b6b41d131c1b4141d031f62c241efc4e70129b9ea1b8bf0e41",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "1000000000000000000",
@@ -93,11 +94,11 @@
     "role": "BUYER"
    },
    "votes": {
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
-    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
-    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
-    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
-    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree"
+    "sha256:e96517138862a46620818ce619128a9edb4a2f52d99abcb7105ad447a81df349": "agree",
+    "sha256:f3df15712ec7b537a7ef3549d279a11ad3148a37a0ea35b629abbea25beb2913": "idle",
+    "sha256:246e0d98be4dea89bec6c58a78e7f41c168fcf34c2226dcc10e7172804f2ad63": "idle",
+    "sha256:36770ae2fd6ac1c9db69e99fca7a4dbf5b2de0b3531bd9a8341602d0371dc7e4": "agree",
+    "sha256:7c957e3473b9259cc303f7b3b651c54539f63db2184c1aaa389c851a66c5d5bc": "agree"
    },
    "at": "2026-12-06 17:26:00"
   },
@@ -105,8 +106,8 @@
    "case": "gpt",
    "step": "file_case",
    "role": "gpt-seller",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x66d43466d113de87ce740c53f56ac48d20ca78b1e743eacebabb48a1b0aa17fb",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:1c860b123606b06510f9a2db93038d165fdad21ffe6e8e928ffb85c376d0bc63",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "1000000000000000000",
@@ -116,11 +117,11 @@
     "role": "SELLER"
    },
    "votes": {
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
-    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
-    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
-    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+    "sha256:467d171a256148e143c767869436cdf0777a40a4767257ecf4bc755e3eb59d6e": "agree",
+    "sha256:812ff4ed1d52e22424bd5933c6f2108e4095a71baeb107cbd421969831c908f1": "agree",
+    "sha256:87eef3cec4bc4d71ec53124f420f365ed1d24ca489af8858661fac4e3772bdaa": "agree",
+    "sha256:9babded7e805eeb66c4113ce9fb01e6a16f3260efe82a3a0de8c78b5d88f9dbf": "idle",
+    "sha256:29b6d1dd545c76fea609557c71845eb96e821c812a97a449ed89aa751b273c49": "idle"
    },
    "at": "2026-12-06 17:26:01"
   },
@@ -128,8 +129,8 @@
    "case": "ds",
    "step": "file_case",
    "role": "ds-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x4d2dad914489ea67c6227ba144350009865971f9071ebd44b3c56d207dea911f",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:28ee28678edf9f0b6edc94ad179d3f3671ddb3c95d693977a20a6d09bedea904",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "1000000000000000000",
@@ -139,11 +140,11 @@
     "role": "BUYER"
    },
    "votes": {
-    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
-    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
-    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+    "sha256:df81470821d3b914e5b8f714eaad9c0393359781e66f46d3a15fce7b9b275503": "agree",
+    "sha256:fd27a36c608b358542b6ca626fa08593ae6ff2871818636e7f54c80d0a6f5c29": "agree",
+    "sha256:9babded7e805eeb66c4113ce9fb01e6a16f3260efe82a3a0de8c78b5d88f9dbf": "agree",
+    "sha256:2011c379fadf8483ab4a9237e342bb495c2a25695b7aacc438209e67aac7e81b": "idle",
+    "sha256:03b3822c075d070bfc1592ead313bc3dbe44f4b1274bab13d733171dffd20ec1": "idle"
    },
    "at": "2026-12-06 17:26:01"
   },
@@ -151,8 +152,8 @@
    "case": "gem",
    "step": "hear",
    "role": "gem-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0xdd8af133ab958f5fa15dbda5866c28385ee990bcfdd3de9518f61a84c6f53fdb",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:d4a06b4d329735d898b2ab44db7347313b52c0d1e25c03f6303b1bdfa2d18cf3",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "0",
@@ -163,11 +164,11 @@
     "detail": "the DIFF was not raised by the question test alone (flagged by tokens)"
    },
    "votes": {
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
-    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
-    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
-    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+    "sha256:467d171a256148e143c767869436cdf0777a40a4767257ecf4bc755e3eb59d6e": "agree",
+    "sha256:e96517138862a46620818ce619128a9edb4a2f52d99abcb7105ad447a81df349": "agree",
+    "sha256:f3df15712ec7b537a7ef3549d279a11ad3148a37a0ea35b629abbea25beb2913": "idle",
+    "sha256:7c957e3473b9259cc303f7b3b651c54539f63db2184c1aaa389c851a66c5d5bc": "agree",
+    "sha256:03b3822c075d070bfc1592ead313bc3dbe44f4b1274bab13d733171dffd20ec1": "idle"
    },
    "at": "2026-12-06 17:26:06",
    "attempt": 1
@@ -176,8 +177,8 @@
    "case": "ds",
    "step": "hear",
    "role": "ds-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x10c7b8a2ef2a315f30819918d3fc3b147cac7583856b68aeb265ef14ae1f00a7",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:fd9a519a4df19a29fab3aeaf5979cbaa3e010fa0f87780b675eb81b452faa2cd",
    "status": "UNDETERMINED",
    "execution": "SUCCESS",
    "value": "0",
@@ -188,11 +189,11 @@
     "detail": ""
    },
    "votes": {
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "disagree",
-    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
-    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "timeout",
-    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "disagree",
-    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "disagree"
+    "sha256:467d171a256148e143c767869436cdf0777a40a4767257ecf4bc755e3eb59d6e": "disagree",
+    "sha256:87eef3cec4bc4d71ec53124f420f365ed1d24ca489af8858661fac4e3772bdaa": "agree",
+    "sha256:fd27a36c608b358542b6ca626fa08593ae6ff2871818636e7f54c80d0a6f5c29": "timeout",
+    "sha256:a0594cfe9c6b8d5a6ebe8c6a07501394d3fa5de746f6cdbd98de019e8f812d20": "disagree",
+    "sha256:29b6d1dd545c76fea609557c71845eb96e821c812a97a449ed89aa751b273c49": "disagree"
    },
    "at": "2026-12-06 17:34:14",
    "attempt": 1
@@ -201,8 +202,8 @@
    "case": "gpt",
    "step": "hear",
    "role": "gpt-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x54c677220bf4212ab1e649a8b365c509bc1806a253f04e8cb0a1a289144ac067",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:9313396c49e6ee5d71861f2d5869e7efc56c77f9291da7c362028bec45796406",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "0",
@@ -214,11 +215,11 @@
     "outcome": "UPHELD",
     "paid": [
      [
-      "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+      "sha256:f89e9e363cee7fc26e5de9414ccb807f8be191e7ffa4581512d1970348870d8c",
       "5000000000000000000"
      ],
      [
-      "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+      "sha256:f89e9e363cee7fc26e5de9414ccb807f8be191e7ffa4581512d1970348870d8c",
       "1000000000000000000"
      ]
     ],
@@ -236,11 +237,11 @@
     }
    },
    "votes": {
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
-    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
-    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
-    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
-    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+    "sha256:467d171a256148e143c767869436cdf0777a40a4767257ecf4bc755e3eb59d6e": "agree",
+    "sha256:9dc4f81a052a9edf32a22d4960e9deed5b765bc0595efde1935165b1d361bce0": "idle",
+    "sha256:36770ae2fd6ac1c9db69e99fca7a4dbf5b2de0b3531bd9a8341602d0371dc7e4": "agree",
+    "sha256:905a6ad27b56961be4eee46459ab7764fac09ce51a82f69fce4ea6cfe124dbe7": "agree",
+    "sha256:03b3822c075d070bfc1592ead313bc3dbe44f4b1274bab13d733171dffd20ec1": "idle"
    },
    "at": "2026-12-06 17:34:25",
    "attempt": 1
@@ -249,8 +250,8 @@
    "case": "gem",
    "step": "withdraw",
    "role": "gem-seller",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x78c29231fe50f208d5c9df3e80394bee19c8775b2a02b84e46f91f2b9f1033c5",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:d3c9c6581697dee5150311f56d899ad629fa690c2905aeced45c9ace885bb7b8",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "0",
@@ -258,11 +259,11 @@
     "amount": "1000000000000000000"
    },
    "votes": {
-    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
-    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
-    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+    "sha256:df81470821d3b914e5b8f714eaad9c0393359781e66f46d3a15fce7b9b275503": "idle",
+    "sha256:87eef3cec4bc4d71ec53124f420f365ed1d24ca489af8858661fac4e3772bdaa": "agree",
+    "sha256:9babded7e805eeb66c4113ce9fb01e6a16f3260efe82a3a0de8c78b5d88f9dbf": "idle",
+    "sha256:2011c379fadf8483ab4a9237e342bb495c2a25695b7aacc438209e67aac7e81b": "agree",
+    "sha256:03b3822c075d070bfc1592ead313bc3dbe44f4b1274bab13d733171dffd20ec1": "agree"
    },
    "at": "2026-12-06 17:34:28"
   },
@@ -270,8 +271,8 @@
    "case": "ds",
    "step": "hear",
    "role": "ds-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x7f3a4ee3eb33a2045e4b69f7bdedd8e53543cec2bacda4882ee1079f2aea2dd9",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:8a42aa2f23db6050733c57bc4042cc7806e5adfca5f6c4368ba96e9d22ab1011",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "0",
@@ -283,11 +284,11 @@
     "outcome": "OVERTURNED",
     "paid": [
      [
-      "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+      "sha256:ba148a4fc6f56a05adfb62be9b8afaf5a0af6a69414e006f325af6f70417af1d",
       "5000000000000000000"
      ],
      [
-      "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+      "sha256:ba148a4fc6f56a05adfb62be9b8afaf5a0af6a69414e006f325af6f70417af1d",
       "1000000000000000000"
      ]
     ],
@@ -305,11 +306,11 @@
     }
    },
    "votes": {
-    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
-    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
-    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
-    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "disagree"
+    "sha256:9dc4f81a052a9edf32a22d4960e9deed5b765bc0595efde1935165b1d361bce0": "agree",
+    "sha256:246e0d98be4dea89bec6c58a78e7f41c168fcf34c2226dcc10e7172804f2ad63": "agree",
+    "sha256:9babded7e805eeb66c4113ce9fb01e6a16f3260efe82a3a0de8c78b5d88f9dbf": "idle",
+    "sha256:905a6ad27b56961be4eee46459ab7764fac09ce51a82f69fce4ea6cfe124dbe7": "agree",
+    "sha256:79597529c9c7145ba2e392ea7b19b67c63a8ea22a2b4b723caca0669d83da507": "disagree"
    },
    "at": "2026-12-06 17:38:26",
    "attempt": 2
@@ -318,8 +319,8 @@
    "case": "gpt",
    "step": "withdraw",
    "role": "gpt-buyer",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x750ec18d3252031cb6294546fbde6104b7e7ea66423a349e93d5793d3a17ad68",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:c36bbf91fed24bca68c926648745d1d43bcffc659d8bf14ee07e0f2d54c2b34b",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "0",
@@ -327,11 +328,11 @@
     "amount": "6000000000000000000"
    },
    "votes": {
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
-    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
-    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+    "sha256:e96517138862a46620818ce619128a9edb4a2f52d99abcb7105ad447a81df349": "agree",
+    "sha256:36770ae2fd6ac1c9db69e99fca7a4dbf5b2de0b3531bd9a8341602d0371dc7e4": "idle",
+    "sha256:7c957e3473b9259cc303f7b3b651c54539f63db2184c1aaa389c851a66c5d5bc": "idle",
+    "sha256:9babded7e805eeb66c4113ce9fb01e6a16f3260efe82a3a0de8c78b5d88f9dbf": "agree",
+    "sha256:2011c379fadf8483ab4a9237e342bb495c2a25695b7aacc438209e67aac7e81b": "agree"
    },
    "at": "2026-12-06 17:38:33"
   },
@@ -339,8 +340,8 @@
    "case": "ds",
    "step": "withdraw",
    "role": "ds-seller",
-   "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
-   "tx": "0x40ea01facba9ce024279fd518c3bc4ce790ebf36039278e1ed9696d32f1fc334",
+   "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+   "tx": "sha256:5697de82134988129afe0c03ceb2579c522e8fbf1ceba8b9fd994e682642f7d3",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "value": "0",
@@ -348,41 +349,41 @@
     "amount": "6000000000000000000"
    },
    "votes": {
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
-    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
-    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
-    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
-    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+    "sha256:e96517138862a46620818ce619128a9edb4a2f52d99abcb7105ad447a81df349": "agree",
+    "sha256:812ff4ed1d52e22424bd5933c6f2108e4095a71baeb107cbd421969831c908f1": "agree",
+    "sha256:a0594cfe9c6b8d5a6ebe8c6a07501394d3fa5de746f6cdbd98de019e8f812d20": "agree",
+    "sha256:905a6ad27b56961be4eee46459ab7764fac09ce51a82f69fce4ea6cfe124dbe7": "idle",
+    "sha256:79597529c9c7145ba2e392ea7b19b67c63a8ea22a2b4b723caca0669d83da507": "agree"
    },
    "at": "2026-12-06 17:38:35"
   }
  ],
  "started": "2026-12-06 17:25:36",
  "accounts": {
-  "deployer": "0xA0F34d86dDF43A534824B418659af93712eCcFA9",
-  "ds-buyer": "0x26143302C2Df32Ecc3C02981B54aA6e121e6F186",
-  "ds-seller": "0x17e0618C29e8af860EC3AD4f418243cb57C7425e",
-  "gem-buyer": "0x4E399F4ABFA399D9572Fa1A57b801C11632c298D",
-  "gem-seller": "0xC46680017a993C13f7478067ac3c7cb223D72b9e",
-  "gpt-buyer": "0xd62595A90b16F0542eFC3A2887f5eD66f5e04FEF",
-  "gpt-seller": "0x6D380d90c7F64fD7a9ccc028c2B96711aD96358c"
+  "deployer": "sha256:32e8597e0b09b0b192c9f82b13d27b3f92175af3deba9f0d7e13342690aaee29",
+  "ds-buyer": "sha256:53143c870910957ea37829cce7f2f40049f760640e39de65b74eb944e530705d",
+  "ds-seller": "sha256:ba148a4fc6f56a05adfb62be9b8afaf5a0af6a69414e006f325af6f70417af1d",
+  "gem-buyer": "sha256:26ec4694c20caf408c72dbb1ad354b242bdb76f8dd31e7ead442b255646f2a5b",
+  "gem-seller": "sha256:1e2cac8d203c80b06f6841bb58342079fec31924fddad70b5ba4f96517c5e345",
+  "gpt-buyer": "sha256:f89e9e363cee7fc26e5de9414ccb807f8be191e7ffa4581512d1970348870d8c",
+  "gpt-seller": "sha256:0f752254c066469c44544bd3c53cd24f175df0e138c979303d6e595ccef51d69"
  },
- "contract": "0xEd8bdd406f570d0E2e0F073b471Cd80Ff1385a50",
- "deploy_tx": "0xefcc2bdf83bca3f4dbb7a9e1a739111e17ad67a98b7f85a4ecb74c6e3089233c",
+ "contract": "sha256:745a63d16cf2e5ba2dc994783c9afd84824d50067b325a7d33c53c31eab03e36",
+ "deploy_tx": "sha256:3fa7eedb92deaf61c9005e4583a50677b5e396667c12f8be3957bd5db9e34eb1",
  "cases": {
   "gem": {
    "deal": 0,
    "case": 0,
    "final": {
     "bond": "1000000000000000000",
-    "bond_to": "0xc46680017a993c13f7478067ac3c7cb223d72b9e",
+    "bond_to": "sha256:1e2cac8d203c80b06f6841bb58342079fec31924fddad70b5ba4f96517c5e345",
     "cid": "bafybeiacgprzxycsemgsug5b54j3mo2rqsstadv7v7ecwzdb74w7donyfq",
     "closed_at": 29942966,
     "deadline": 29953045,
     "deal": 0,
     "epoch": 34,
     "filed_at": 29942965,
-    "filer": "0x4e399f4abfa399d9572fa1a57b801c11632c298d",
+    "filer": "sha256:26ec4694c20caf408c72dbb1ad354b242bdb76f8dd31e7ead442b255646f2a5b",
     "hearings": [
      {
       "at": 29942966,
@@ -416,7 +417,7 @@
    "deal_after": {
     "amount": "5000000000000000000",
     "bond": "1000000000000000000",
-    "buyer": "0x4e399f4abfa399d9572fa1a57b801c11632c298d",
+    "buyer": "sha256:26ec4694c20caf408c72dbb1ad354b242bdb76f8dd31e7ead442b255646f2a5b",
     "cases": [
      0
     ],
@@ -427,7 +428,7 @@
     "paid": [],
     "peer": "472f691400000000000000000000000000000000",
     "release_at": 29944405,
-    "seller": "0xc46680017a993c13f7478067ac3c7cb223d72b9e",
+    "seller": "sha256:1e2cac8d203c80b06f6841bb58342079fec31924fddad70b5ba4f96517c5e345",
     "settled_at": 0,
     "state": "OPEN"
    }
@@ -437,14 +438,14 @@
    "case": 1,
    "final": {
     "bond": "1000000000000000000",
-    "bond_to": "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+    "bond_to": "sha256:f89e9e363cee7fc26e5de9414ccb807f8be191e7ffa4581512d1970348870d8c",
     "cid": "bafybeig3pvvowkbektg3kzrgyh57tql4irrx476fet5gw2hunly7afjjse",
     "closed_at": 29942966,
     "deadline": 29953045,
     "deal": 1,
     "epoch": 34,
     "filed_at": 29942965,
-    "filer": "0x6d380d90c7f64fd7a9ccc028c2b96711ad96358c",
+    "filer": "sha256:0f752254c066469c44544bd3c53cd24f175df0e138c979303d6e595ccef51d69",
     "hearings": [
      {
       "at": 29942966,
@@ -548,7 +549,7 @@
    "deal_after": {
     "amount": "5000000000000000000",
     "bond": "1000000000000000000",
-    "buyer": "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+    "buyer": "sha256:f89e9e363cee7fc26e5de9414ccb807f8be191e7ffa4581512d1970348870d8c",
     "cases": [
      1
     ],
@@ -558,17 +559,17 @@
     "opened_at": 29942965,
     "paid": [
      [
-      "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+      "sha256:f89e9e363cee7fc26e5de9414ccb807f8be191e7ffa4581512d1970348870d8c",
       "5000000000000000000"
      ],
      [
-      "0xd62595a90b16f0542efc3a2887f5ed66f5e04fef",
+      "sha256:f89e9e363cee7fc26e5de9414ccb807f8be191e7ffa4581512d1970348870d8c",
       "1000000000000000000"
      ]
     ],
     "peer": "4ae1f7ab00000000000000000000000000000000",
     "release_at": 29944405,
-    "seller": "0x6d380d90c7f64fd7a9ccc028c2b96711ad96358c",
+    "seller": "sha256:0f752254c066469c44544bd3c53cd24f175df0e138c979303d6e595ccef51d69",
     "settled_at": 29942966,
     "state": "REFUNDED"
    }
@@ -578,14 +579,14 @@
    "case": 2,
    "final": {
     "bond": "1000000000000000000",
-    "bond_to": "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+    "bond_to": "sha256:ba148a4fc6f56a05adfb62be9b8afaf5a0af6a69414e006f325af6f70417af1d",
     "cid": "bafybeiarrgylxxcdizxbrnrwewattjktd5yohxc3ujzkmb26cyabutdtvm",
     "closed_at": 29942974,
     "deadline": 29953045,
     "deal": 2,
     "epoch": 34,
     "filed_at": 29942965,
-    "filer": "0x26143302c2df32ecc3c02981b54aa6e121e6f186",
+    "filer": "sha256:53143c870910957ea37829cce7f2f40049f760640e39de65b74eb944e530705d",
     "hearings": [
      {
       "at": 29942974,
@@ -706,7 +707,7 @@
    "deal_after": {
     "amount": "5000000000000000000",
     "bond": "1000000000000000000",
-    "buyer": "0x26143302c2df32ecc3c02981b54aa6e121e6f186",
+    "buyer": "sha256:53143c870910957ea37829cce7f2f40049f760640e39de65b74eb944e530705d",
     "cases": [
      2
     ],
@@ -716,17 +717,17 @@
     "opened_at": 29942965,
     "paid": [
      [
-      "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+      "sha256:ba148a4fc6f56a05adfb62be9b8afaf5a0af6a69414e006f325af6f70417af1d",
       "5000000000000000000"
      ],
      [
-      "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+      "sha256:ba148a4fc6f56a05adfb62be9b8afaf5a0af6a69414e006f325af6f70417af1d",
       "1000000000000000000"
      ]
     ],
     "peer": "472f691400000000000000000000000000000000",
     "release_at": 29944405,
-    "seller": "0x17e0618c29e8af860ec3ad4f418243cb57c7425e",
+    "seller": "sha256:ba148a4fc6f56a05adfb62be9b8afaf5a0af6a69414e006f325af6f70417af1d",
     "settled_at": 29942974,
     "state": "PAID"
    }

@@ -1,11 +1,11 @@
-# Progress (Dubai time, UTC+4)
+# Progress (times in UTC)
 
 A public log of how the build went, including what did not work. Full records of every live transaction are in
 `examples/` (redacted: no seller peer ids).
 
 ## Sunday 6 December 2026
 
-### Building and first evidence (19:52 to 21:00)
+### Building and first evidence (15:52 to 17:00)
 
 - Read antscan.co (192 audits recorded, 86 services with a latest "wrong model" result) and its public index of audits.
   In the epochs 32 to 34 summaries, 34 of 38 "wrong model" results came from the question test and 4 from the
@@ -19,7 +19,7 @@ A public log of how the build went, including what did not work. Full records of
 - Wrote the contract, the engine tests (the court reproduces the auditor's numbers on all four real results) and the
   contract and consensus tests.
 
-### First live runs and what they taught (21:00 to 22:10)
+### First live runs and what they taught (17:00 to 18:10)
 
 - The clear case (37 of 100) was upheld by code and the token-count case dismissed, from the first run on.
 - The borderline case exposed how much AI jurors disagree. The first leader struck 13 of 24 questions, above the then
@@ -37,7 +37,7 @@ A public log of how the build went, including what did not work. Full records of
   removed; `tests/fixtures/MANIFEST.json` keeps the original hashes); the evidence mirror was removed; a test now scans
   every committed file for peer ids and IP addresses.
 
-### Independent audit and fixes (22:40 to 23:15)
+### First independent audit and fixes (18:40 to 19:15)
 
 An independent audit rated the build not ready (2 critical, 5 high, 8 medium, 10 low findings). Fixed:
 
@@ -62,7 +62,7 @@ An independent audit rated the build not ready (2 critical, 5 high, 8 medium, 10
   evidence code; offline instructions in README; CI actions pinned by commit and the GenVM download checked by SHA-256;
   page layout fixed for phones.
 
-### Live on the final contract (23:05 to 23:13)
+### Live on that day's contract (19:05 to 19:13)
 
 Contract `0x68ea5832eCcf437C1Da5fc02e76B5cbA6cac2D73` on GenLayer Studio (deploy tx
 `0xdf9d1bec77709160d1be1a91dfbbc258052a38df94186d33b27d115de8dd9e46`), code SHA-256
@@ -81,9 +81,92 @@ The Internet Court view of the borderline case reads `continue` (seller paid) an
 refunded). The borderline ruling is one draw: earlier versions of the rules gave other answers for the same evidence
 (above), and the outcome can still depend on which validators are drawn.
 
-## Where things stand (23:15)
+## Where things stood (19:15)
 
 - 381 direct-mode tests pass; 36 of 36 mutants caught.
 - Not done: Bradbury testnet; GitHub Pages not enabled; a live "read a case" panel on the page (the page shows the
   recorded results and links each transaction).
-- Not published yet: this history will be pushed as one clean commit once the public repository has been re-created.
+- The repository was then re-created and published as one clean commit.
+
+## Monday 7 December 2026
+
+### Second independent audit and fixes (05:50 to 06:40)
+
+A second independent audit rated the build "ready after fixes": both critical findings and four of five high findings
+fixed, five partly fixed, and new findings (1 high, 5 medium, 5 low). Fixed:
+
+- **Three fake cases (high).** The 3-case limit counted both sides' cases, so a seller could file three cases citing
+  a transaction that does not exist, have each dismissed in minutes, and then be paid in full because the buyer could
+  no longer file. Now each side has its own three filings: the seller's cases never use up the buyer's. The attack is
+  a test (and was run live, below).
+- **A cautious lead juror (medium).** A validator used to accept a leader's split if it had struck every question the
+  leader struck. A leader that struck only the bismuth question could therefore turn a seller's win into a split,
+  because every overturning reading strikes bismuth too. Now a split, like every outcome, needs validators whose own
+  reading reaches it.
+- **Outages (medium).** A case stopped only by RPC or gateway outages used to be dismissed with the filer's bond lost
+  (and a buyer near its deadline could lose the refund). Now, if every recorded attempt in a window failed to fetch
+  the evidence, the case is adjourned: bond back, the deal reopens, the buyer gets an hour to file again. If one
+  gateway serves a wrong publication.json, the other gateways' copies are tried. All four Base RPCs are asked, and
+  "no such transaction" needs two saying so with none returning the receipt, so RPC order no longer decides it.
+- **AntSeed's recorded verdict (partly fixed before).** The court now reads, from the same Base receipt, the audit
+  contract's per-seller report and requires that AntSeed recorded the DIFF with this transaction (2 of 2 auditor
+  reports for all three real audits). The test copies keep those logs, with agent ids replaced by stand-ins.
+- **The README's offline command** used a 42-character seller id and printed NOT ELIGIBLE. Fixed; the command line now
+  refuses a seller id that is not 40 hex characters, and a test runs the README command as printed.
+- **Old Studio records (medium).** Early test-network runs (fetch probes, the evidence mirror, contract versions
+  before the seller fingerprint) stored copies of the public evidence on Studio, including full seller ids and one
+  node IP address. Those records cannot be deleted. In `examples/`, their transaction hashes and addresses are now
+  replaced by SHA-256 commitments (`tools/redact_examples.py`), so the repository no longer points to them. A scan of
+  every Studio transaction the repository still references (131, including today's runs) finds no full seller id
+  and no IP address. The first
+  public commit still contains those references: the history is not rewritten.
+- **Tests that pin the rules (medium).** New tests for every surviving mutant from the audit; mutation testing now has
+  70 mutants (35 kept from the first round, 35 new), all caught.
+- Internet Court fit: one mandate id for the decision view and the review input; the review input now has every field
+  the Internet Court skill lists (review window, costs, prior decisions); dismissed and adjourned cases score 50 (no
+  ruling on the merits); "pending" and "escalate after the split was executed" are documented as adaptations. The web
+  page has a "read a case live" box that reads any case from Studio in the browser.
+- Low: the page's fine print shows the real on-chain evidence hash (the test copy's re-anchored hash beside it); the
+  page's rerun handles unreadable calibration answers as the contract does; stale text fixed; times in this log are
+  now UTC.
+
+### A first run of the fixed rules (06:20 to 06:36)
+
+Contract `0x7Adc7ba1A7634825e8fec32F43dB703B102Adea8` (record: `examples/live-f2.json`). Every case behaved as intended:
+the clear case upheld by code, the token-check case dismissed, both attacks dismissed and the buyer refunded, a fourth
+seller filing refused. The borderline case was a **split**: the leader (gpt-6.1-sol) struck only the bismuth question,
+and two validators (gpt-6.1-sol again, and gemini-3.5-flash-lite) reached a split with their own reading, while
+minimax-m3 and gpt-oss-120b did not. Under the new rule that is a legitimate split (the others reached it themselves),
+and it shows again that the draw of validators matters. The ruling record still carried a sentence from the old rule
+("or endorsed every strike of a split"), so the contract was corrected and redeployed, and every case was run again.
+
+### Live on the final contract (06:38 to 06:59)
+
+Contract `0x56382Df9A84C36E3efB302bc4D0bb6d009B9A5ff` on GenLayer Studio (deploy tx
+`0xe5c7baa8ddaa8d50a4a1d9260647a78b9f9a419a2d5d7811f1f252c32b8202de`), code SHA-256
+`3f7c17207965d55fb6a19dbf91c3f4f6d9947e19f052122af3402e4aa5abddac` (`contracts/wrong_model_court.py`). Record:
+`examples/live-f3.json`. Price 5 test GEN, deposit 1 test GEN on every deal. Model names are each validator's main
+model as Studio reports it; Studio lets a validator fall back to another model.
+
+| case | result | transaction |
+|---|---|---|
+| Borderline DIFF (24 of 120), buyer filed | verified `0x2b9319659b4b3efd8849a662532a77312b0875cca653ebe1fcc6213db6bbefcc` (AntSeed recorded the DIFF: 2 of 2 reports). Hearings 1 and 2 ended UNDETERMINED (no agreement after four rounds each; the last leaders, claude-sonnet-5.5 with 17 strikes and gpt-oss-120b with 10, both proposed OVERTURNED but were not joined by enough validators), which changed nothing: `0x5ecf1171eca5079ad9ca593b8bb4f3eefa27ef921353b15e0fcc07bcf31b6d32`, `0xd551088c2a7356799698d206912b316bed07c5ebcda6d5259770d4a01759deb6`. Hearing 3: **OVERTURNED** in the first round: the leader (deepseek-v4.1-flash) struck 8 of 24 (rerun 16 of 112, p 0.340); validators running kimi-k2.7-code and claude-sonnet-5.5 reached OVERTURNED themselves, gemini-3.5-flash-lite and gpt-6.1-sol did not. Seller paid 5 GEN plus the buyer's 1 GEN deposit. | `0x4f1d2a8b7b34ece1adfdc48dce1bade082cc0a44b3c47149e15dd5c40e07e565` |
+| Clear DIFF (37 of 100), seller filed | **UPHELD by code** at verification (leader minimax-m3; claude-sonnet-5.5 and qwen3.8-27b agreed). Buyer refunded and paid the seller's deposit. | `0x125ac79bc65e03286d9f3535a3b60d454047936f1d6c7418fb09fbf4af3ed14d` |
+| Token-check DIFF, buyer filed | **Dismissed** (NE_NOT_QUESTIONS); deposit to the seller; the deal reopened. | `0x203d2b1c76122b9e9f7620f422d6069d57122320f492741cbc5cb85c4fa8b5ce` |
+| Attack: seller files citing a Base tx that does not exist | **Dismissed** at verification (NE_RECEIPT: two RPCs report no such transaction, none returned it); deposit to the buyer. | `0xbeef8676d12c3d2d120f78a9db7c5f57d4fe26348fa0ba042379a0fc794fbb77` |
+| ...then the buyer files the real clear audit | **UPHELD by code**; the buyer withdrew 7 GEN. | `0xbd5d7d572e4603fbe5bd7a17498ca48ff0b8934dbe5fe295464c71bbfbe7e451` |
+| Attack: the seller files three such cases to use up the case limit | Each **dismissed** (NE_RECEIPT; the first led by gpt-6.1-sol with grok-4.3, glm-5.3 and gpt-6.1-sol agreeing): `0x1791b23db427b74721fcdc3a142dedade671ee20fe06cdcb65369b847c7ec5b4`, `0x4b2ed680391356ac3b10d473a1838a268e2c5b77e16fa3bda9d065f2f154195f`, `0x6713c0d34e2c037399efe5efe6aef387995e398159f4bd9ef7aacf04cebae78d`. A fourth seller filing was **refused** ("the seller has filed its maximum number of cases for this deal"): `0xf23223b7714effb879e7826aac2c3f7efdd8ccf7b2b6bf50dc212ae0e7d466d4`. | |
+| ...then the buyer files the real clear audit | **UPHELD by code**; the buyer withdrew 9 GEN (the payment, three seller deposits, its own deposit). | `0x4e0e515c18047f0ef8af532de1145af9ee85cb4ada18c0586bac6e5cc9b2cf52` |
+
+The Internet Court view reads `continue` (score 100) for the borderline case, `revoke` (score 0) for the clear case
+and both attack deals, and `continue` (score 50) for the dismissed token-check case. The deciding borderline reading
+struck 8 questions: 5 of the 11 we think are contested (tests/fixtures/SOURCES.md) and 3 we would keep, including the
+Jack Ryan question (the expected answer, five actors, is right); on our 5 alone the outcome is the same. The
+token-check deal reopened after the dismissal, so its 5 GEN stays in escrow until its release time.
+
+## Where things stand (07:10)
+
+- 427 direct-mode tests pass; 70 of 70 mutants caught (`examples/mutation-result.txt`).
+- The web page is ready for GitHub Pages from `docs/` (not switched on yet), with a "read a case live" box that reads
+  any case from Studio in the browser.
+- Not done: Bradbury testnet.
