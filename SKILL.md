@@ -86,7 +86,9 @@ The decision moves the escrow inside the same contract: credits are written at t
    VERIFIED opens a 60-minute hearing window (a clear DIFF is settled at once, by code); NOT_ELIGIBLE dismisses the
    case (including NE_NOT_AUDIT_TX: the cited transaction is not an AntSeed audit); a failed fetch leaves it open and
    extends the window (at most four times 30 minutes).
-5. **Hear** (anyone, within the window): `python tools/court.py hear --contract <addr> --case <id>`.
+5. **Hear** (anyone, within the window): `python tools/court.py hear --contract <addr> --case <id>`. If nobody calls
+   the hearing within the hour after the records are checked, the money splits. Anyone can call it, so buyers should
+   watch their deals.
 6. **Read the decision**: `python tools/court.py show --contract <addr> --case <id>`.
 7. **Withdraw**: `python tools/court.py withdraw --contract <addr>` (use `--key-file` to act as the other party).
 
@@ -98,7 +100,7 @@ The decision moves the escrow inside the same contract: credits are written at t
   every recorded attempt failed only to fetch the evidence (an outage), it is adjourned, once per side per deal: bond
   back, the deal reopens, the next hour is the buyer's. Otherwise a case never verified is dismissed (bond to the other
   side, never a split), and a verified case with no ruling splits the escrow, whatever the reason (jury disagreement,
-  or a model or gateway outage for the whole hearing window). **When the AI jury can't agree, nobody wins outright:
+  a model or gateway outage for the whole hearing window, or simply nobody calling `hear`). **When the AI jury can't agree, nobody wins outright:
   the money splits.** A long outage can cost a second filing's bond: file early.
 - A split needs more than one juror: validators accept a leader's split only if their own reading is a split too. One
   lead juror cannot force a split by striking more questions or fewer.

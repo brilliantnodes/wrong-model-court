@@ -114,6 +114,12 @@ MUTANTS = [
     ("IC: dismissal shows the raw code (L5)", "DISMISSED_WORDS.get(str(outcome), \"the records did not check out\")", "str(outcome)"),
     # third audit: L2 (a verified case is never adjourned)
     ("verified case adjourned again (L2)", "        if c[\"state\"] == \"FILED\" and outage and spare:", "        if outage and spare:"),
+    # fourth audit: L1 survivors (the auditor's kill tests)
+    ("buyer's hour after a seller dismissal halved (audit 4)", "d[\"buyer_turn_until\"] = now + REOPEN_MINUTES  # the seller", "d[\"buyer_turn_until\"] = now + REOPEN_MINUTES // 2  # the seller"),
+    ("buyer's hour after an adjournment is 1 minute (audit 4)", "        d[\"release_at\"] = max(d[\"release_at\"], now + REOPEN_MINUTES)\n        d[\"buyer_turn_until\"] = now + REOPEN_MINUTES\n", "        d[\"release_at\"] = max(d[\"release_at\"], now + REOPEN_MINUTES)\n        d[\"buyer_turn_until\"] = now + 1\n"),
+    ("transaction answer capped at 1 KB (audit 4)", "MAX_TX_ANSWER = 1024 * 1024 ", "MAX_TX_ANSWER = 1024 "),
+    ("non-200 transaction answer read (audit 4)", "        if int(status) != 200 or len(raw) > MAX_TX_ANSWER:", "        if len(raw) > MAX_TX_ANSWER:"),
+    ("destination compared case-sensitively (audit 4)", "return \"tx\", (to.lower() if isinstance(to, str) else \"\")", "return \"tx\", (to if isinstance(to, str) else \"\")"),
 ]
 
 

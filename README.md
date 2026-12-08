@@ -121,13 +121,16 @@ python tools/court.py check --offline tests/fixtures --epoch 34 --model deepseek
   are checked, no ruling within the hearing window ends in the split, whatever the reason: the jury disagreed, or the
   AI models or the gateways were down for the whole window. So an AI-model outage for a whole hearing window does decide
   the case: as a split.
+- Once a case's records are checked, someone must call the hearing within the hour. If nobody does, the money splits.
+  Anyone can call the hearing, so buyers should watch their deals.
 - The worst delay a buyer can cause with real outages: about 4 hours for free (one set-aside), about 7 hours in all, and
   the second case costs its deposit (before the third audit's fix: about 12 hours, all free). A fake citation no longer
   delays anything: it is thrown out at its first check.
 - One misbehaving blockchain gateway can turn a fake case's dismissal into a set-aside (the faker gets the deposit back
-  instead of losing it, once); two colluding gateways could anchor invented evidence. Neither can make a case citing
-  a record that does not exist win. One of the five gateways (publicnode) refuses, rather than answers "no such
-  record", for records it does not know; the other four answer, and two are enough.
+  instead of losing it, once); two colluding gateways could anchor invented evidence, or block a real case, which can
+  cost a second filing's deposit. Neither can make a case citing a record that does not exist win. One of the five
+  gateways (publicnode) refuses, rather than answers "no such record", for records it does not know; the other four
+  normally answer (three did from Studio in every live check), and two are enough.
 - The court assumes AntSeed's auditors send their audits straight to AntSeed's audit contract (true of every audit we
   checked). An audit sent through another contract would be thrown out as "not an AntSeed audit".
 - The test copies of the evidence are redacted (seller ids masked, network addresses removed), so their fingerprints
@@ -169,7 +172,7 @@ per deal; other unverified: dismissed, bond to the other side; verified: split).
 upper bound (0.99) of the reference's readable calibration mismatch rate; p = P(X >= mismatches | Binomial(parsed,
 p0)); DIFF when p < alpha (0.05); outcome with a one-probe margin. Agreement: every outcome needs validators whose own
 reading reaches it (decisive outcomes also with strike counts within half the disputed questions). Tests: `pytest
-tests/direct` (453 tests, genlayer-test 0.29.2; `tools/mutate.py`: 91 of 91 mutants caught,
+tests/direct` (458 tests, genlayer-test 0.29.2; `tools/mutate.py`: 96 of 96 mutants caught,
 `examples/mutation-result.txt`). Studio tools in `tools/` (genlayer-py 0.19.2; `tools/live.py` resumes after an
 interruption). Sellers: Seller A is AntSeed short id 472f6914, Seller B 4ae1f7ab. Design: DESIGN.md. Licence: MIT
 (fixtures: see tests/fixtures/NOTICE).</sub>

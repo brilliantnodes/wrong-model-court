@@ -89,4 +89,9 @@ caught  no buyer's hour after an adjournment (M1)
 caught  no buyer's hour after a seller dismissal (M1)
 caught  IC: dismissal shows the raw code (L5)
 caught  verified case adjourned again (L2)
-91 of 91 mutants caught
+caught  buyer's hour after a seller dismissal halved (audit 4)
+caught  buyer's hour after an adjournment is 1 minute (audit 4)
+caught  transaction answer capped at 1 KB (audit 4)
+caught  non-200 transaction answer read (audit 4)
+caught  destination compared case-sensitively (audit 4)
+96 of 96 mutants caught

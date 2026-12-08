@@ -52,8 +52,9 @@ AntSeed record the DIFF (read from the same Base receipt, section 2), not the ea
    `1rpc.io/base`, `base.drpc.org`, `base-rpc.publicnode.com`, `gateway.tenderly.co/public/base`) are asked, so the
    answer never depends on which answer first. Measured from a browser on 8 Dec 2026: for a transaction it does not
    know, publicnode answers HTTP 403 ("archive requests require a personal token") instead of `null`, and 1rpc
-   sometimes answers HTTP 410; the other three answer `null`. The fifth RPC was added so that "no such transaction"
-   stays provable by two RPCs even when those two do not answer. The parsed anchor that **two return identically** wins (two different anchors that both reach two: no
+   sometimes answers HTTP 410 (otherwise `null`); the other three answer `null`. So four normally answer "no such
+   transaction", and from Studio three did in every live check on the final contract ("3 RPCs report no such
+   transaction"). The fifth RPC was added so that "no such transaction" stays provable by two RPCs even when those two do not answer. The parsed anchor that **two return identically** wins (two different anchors that both reach two: no
    answer). NE_RECEIPT ("no such transaction") needs two RPCs saying so **and none returning a receipt** for it, so a
    lagging node or a pruned index cannot outvote one that has the receipt. Anything else is no ruling (F_RECEIPT). Code
    takes the single `ModelAudited` log of `AntseedKbfAudits` (0x86B9...57Ff, topic 0x9a4f8d1e...): evidence hash,
@@ -135,8 +136,8 @@ return exactly the same decision, anchor and facts. Results:
   **one** adjournment per deal; an adjourned case still uses one of its side's three filings;
 * any other unverified case is dismissed (bond to the other side). That includes a case nobody tried to verify, and a
   second outage-only case from a side that has used its adjournment;
-* a **verified** case with no jury ruling splits, whatever the reason: the jury disagreed, or a model or gateway outage
-  lasted the whole hearing window (each recorded F_* hearing extends the window by 30 minutes, at most four times).
+* a **verified** case with no jury ruling splits, whatever the reason: the jury disagreed, nobody called `hear`, or a
+  model or gateway outage lasted the whole hearing window (each recorded F_* hearing extends the window by 30 minutes, at most four times).
   Verified cases are never adjourned. Before the third audit they could be, and then one recorded fetch failure plus
   hearings that ended in disagreement (which leave no record) turned the stated split into an adjournment.
 
@@ -274,7 +275,9 @@ while a case is open. Money invariant (tested after every call): paid in = held 
   traps; path traversal; tampered evidence; the rulings parser; margin properties; the full case lifecycle including the
   free-split and window-burning attacks from the first audit; the third audit's attacks (an oversized non-audit
   transaction, the 717-minute stall, the seller's refiling into the buyer's hour, a dead-file audit of another epoch,
-  one outage hearing turning a split into an adjournment) and its four kill tests; the second audit's attacks (three bogus seller cases,
+  one outage hearing turning a split into an adjournment) and its four kill tests; the fourth audit's five kill tests
+  (the buyer's full hour after a seller dismissal and after an adjournment, real-size transaction answers, non-200
+  answers at the transaction check, a checksummed destination); the second audit's attacks (three bogus seller cases,
   a cautious lead juror, outages that cost an honest filer, RPC order, a wrong publication.json) reproduced and now
   failing; AntSeed's recorded verdict; lying gateways; consensus with lying, malformed and disagreeing leaders; prompt
   injection in seller lines; the README's offline command.
@@ -294,6 +297,9 @@ while a case is open. Money invariant (tested after every call): paid in = held 
   read. `tools/court.py bundle` prints a case as that interface's review input with every field it lists (mandateId,
   objective, authoritySummary, prohibitedActions, rubric, reviewWindow, actionReceipts, outputs, costs,
   priorDecisions); both use one mandate id, `wmc-<model>-epoch-<epoch>-<first 12 hex of the seller fingerprint>`.
+  Known wording nit, left as it is to avoid a redeploy: for a case upheld by code at the records check, the decision
+  text still says the verdict stands "after unfair questions were struck", although no questions were struck (the
+  jury never sat).
   SKILL.md is written as a connector skill for it. AntSeed is a founding Internet Court partner and its own skill is vendored in the
   Internet Court skill. This is an independent connector, not an official Internet Court deployment.
 * **Passport** (github.com/hossein6191/passport): validators probe an endpoint for model-family claims; inconclusive by

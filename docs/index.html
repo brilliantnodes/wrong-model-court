@@ -69,7 +69,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;overflow-wrap:any
 .readbox input{width:6em;font:600 1rem "JetBrains Mono",monospace;background:var(--ink3);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
 .disclaimer{border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:10px 14px;display:inline-block;font-size:.88rem;margin-top:22px}
-@media (max-width:800px){.cols,.outcomes{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}.dots{grid-template-columns:repeat(20,1fr)}td.qt{max-width:none;min-width:150px;overflow-wrap:anywhere}#qtable th:nth-child(5),#qtable td:nth-child(5){display:none}#qtable td,#qtable th{padding:8px 5px}#qtable th{font-size:.62rem;letter-spacing:0;overflow-wrap:anywhere}#qtable td.num{overflow-wrap:anywhere;font-size:.78rem;min-width:4.3em}#qtable th:first-child,#qtable td:first-child{padding-left:2px;padding-right:2px;min-width:0}#qtable .toggle{padding:3px 5px}}
+@media (max-width:800px){.cols,.outcomes{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}.dots{grid-template-columns:repeat(20,1fr)}td.qt{max-width:none;min-width:150px;overflow-wrap:anywhere}#qtable th:nth-child(5),#qtable td:nth-child(5){display:none}#qtable td,#qtable th{padding:8px 5px}#qtable th{font-size:.62rem;letter-spacing:0;overflow-wrap:normal;word-break:keep-all}#qtable td.num{overflow-wrap:anywhere;font-size:.78rem;min-width:4.3em}#qtable th:first-child,#qtable td:first-child{padding-left:2px;padding-right:2px;min-width:0}#qtable .toggle{padding:3px 5px}}
 </style>
 </head>
 <body>
@@ -143,7 +143,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
     <p class="note" id="contract-line"></p>
     <p id="live-intro"></p>
     <div style="overflow-x:auto"><table class="live" id="livetable"><thead><tr><th>Real audit</th><th>What happened</th><th>Transaction</th></tr></thead><tbody></tbody></table></div>
+    <p class="fine" id="live-codes"></p>
     <p class="note" id="live-note"></p>
+    <p class="note">On earlier versions of the contract, other draws of validators overturned this same borderline case five times and split it twice, which is why every outcome needs several validators; every attempt is in <a href="https://github.com/brilliantnodes/wrong-model-court/blob/main/PROGRESS.md">PROGRESS.md</a>.</p>
     <h3 style="margin-top:36px">Read a case live</h3>
     <p class="note">This asks GenLayer Studio for a case on the final contract, straight from your browser (a free read: no wallet, no account), and shows the court's decision in plain words and in the Internet Court decision format.</p>
     <div class="readbox"><label for="rc-case">Case number</label> <input id="rc-case" type="number" min="0" step="1" value="0" inputmode="numeric">
@@ -164,7 +166,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
       <div class="card"><span class="tag t-gold">Too close to call</span><p>A single question decides it, or the jury is not decisive. <b>The payment is split.</b></p></div>
     </div>
     <p style="margin-top:22px;font-size:1.15rem"><b>When the AI jury can't agree, nobody wins outright: the money splits.</b></p>
-    <p class="note">Paying everything to one side needs several validators to reach that answer on their own reading. A split needs more than one juror too: the others must reach the split themselves. So one lead juror can't force a split, either by striking more questions or by striking fewer. Once the records are checked, a hearing window with no ruling ends in the split, whatever the reason (the jury disagreed, or the AI models or gateways were down for the whole window). A case whose records never check out is thrown out instead, never split. One stopped only by gateway outages before its records could be checked is set aside with the deposit returned, once per side per deal, and the next hour is the buyer's alone. Each side can file at most three cases per deal, so a seller's cases can never use up the buyer's. Audits that flagged a seller for other reasons (how it counts words, whether it repeats text back) have no answers to re-check: the case is dismissed.</p>
+    <p class="note">Paying everything to one side needs several validators to reach that answer on their own reading. A split needs more than one juror too: the others must reach the split themselves. So one lead juror can't force a split, either by striking more questions or by striking fewer. Once the records are checked, a hearing window with no ruling ends in the split, whatever the reason (the jury disagreed, or the AI models or gateways were down for the whole window). <b>If nobody calls the hearing within the hour after the records are checked, the money splits too. Anyone can call it, so buyers should watch their deals.</b> A case whose records never check out is thrown out instead, never split. One stopped only by gateway outages before its records could be checked is set aside with the deposit returned, once per side per deal, and the next hour is the buyer's alone. Each side can file at most three cases per deal, so a seller's cases can never use up the buyer's. Audits that flagged a seller for other reasons (how it counts words, whether it repeats text back) have no answers to re-check: the case is dismissed.</p>
   </div>
 </section>
 
@@ -321,13 +323,15 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
     if (r.outcome === "INCONCLUSIVE") return ["Too close to call: the money split.", "INCONCLUSIVE"];
     return [r.decision || r.status || "", r.code || ""];
   }
-  var ltb = document.querySelector("#livetable tbody");
-  live.filter(function (r) { return r.step === "hear" || r.step === "verify"; }).forEach(function (r) {
+  var ltb = document.querySelector("#livetable tbody"), codes = [];
+  live.filter(function (r) { return r.step === "hear" || r.step === "verify"; }).forEach(function (r, i) {
     var pl = plain(r), tr = document.createElement("tr");
-    tr.innerHTML = "<td>" + esc(names[r.case] || r.case) + "</td><td>" + esc(pl[0]) + " <span class=fine>" + esc(pl[1]) + "</span></td><td class=mono>" +
+    tr.innerHTML = "<td>" + esc(names[r.case] || r.case) + "</td><td>" + esc(pl[0]) + "</td><td class=mono>" +
       (r.tx ? '<a href="' + ex + "/tx/" + r.tx + '">' + r.tx.slice(0, 12) + "…</a>" : "") + "</td>";
     ltb.appendChild(tr);
+    if (pl[1]) codes.push("row " + (i + 1) + " " + pl[1]);
   });
+  $("live-codes").textContent = codes.length ? "Fine print: the contract's own codes, row by row: " + codes.join(" · ") + "." : "";
   var J = (W.jury || []).filter(function (r) { return r.tx; });
   var jb = document.querySelector("#jurytable tbody"), B = idx(/bismuth/i);
   var ok = J.filter(function (r) { return !r.code; }), withB = ok.filter(function (r) { return r.struck.indexOf(B) >= 0; });

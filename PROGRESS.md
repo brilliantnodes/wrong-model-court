@@ -245,13 +245,37 @@ credited.
 The token-check deals on the three previous contracts each still held 5 test GEN after the deal reopened. Each is
 released to its seller once its release time passes, and the seller withdraws: f1 (`0x68ea5832…`) released
 `0x93ea900e6b1b62462bba029688d7a6f47d156c9aa0728c53f4766caf356bf068`, withdrawn
-`0x67007ba5a235c74738d87eb83dead076419b69d0874c4edf38ead4a7d8a36463` (that contract now holds 0). f2 (`0x7Adc7ba1…`, deal 3) and f3 (`0x56382Df9…`, deal 2) cannot be
-released before their release times, 8 Dec 06:20 and 06:38 UTC; until then each holds its 5 test GEN. Anyone may call
-`release` on them after those times (`python tools/court.py release --contract <addr> --deal <id>`).
+`0x67007ba5a235c74738d87eb83dead076419b69d0874c4edf38ead4a7d8a36463` (that contract now holds 0). f2 (`0x7Adc7ba1…`,
+deal 3) released `0x78f2e8c06d5929d0f6708feddc2aa6f917754d986c12504c079162baeb3954e6`, withdrawn
+`0x3bd52362bd3d250d222ef3235f8073111e825ea4ed5e3249feec23859fee0756` (holds 0). f3 (`0x56382Df9…`, deal 2) was
+released after its release time (8 Dec 06:38 UTC) and its 5 test GEN withdrawn
+`0x1481f8e79f2107e4b5d439c724282c764b01aedb346e797511495b64eafc4ab9` (holds 0). No escrow on any of the four
+contracts holds test GEN any more.
 
-## Where things stand (22:50)
+## Tuesday 8 December 2026
 
-- 453 direct-mode tests pass; 91 of 91 mutants caught (`examples/mutation-result.txt`).
+### Fourth independent audit: READY, 8 optional Low items
+
+An independent final check found no Critical, High or Medium items. The contract was not changed or redeployed.
+
+- **L1, five surviving mutants.** The auditor's five kill tests are in `tests/direct/test_audit4.py` (the buyer's full
+  hour after a seller dismissal and after an adjournment, real-size transaction answers, non-200 answers at the
+  transaction check, a checksummed destination), and the five mutants are in `tools/mutate.py`. Result: 458 tests
+  pass; 96 of 96 mutants caught.
+- **L2.** README, SKILL.md and the page now say plainly: once the records are checked, someone must call the hearing
+  within the hour, or the money splits; anyone can call it, so buyers should watch their deals.
+- **L3.** README: two colluding gateways could also block a real case, which can cost a second filing's deposit.
+- **L4.** README and DESIGN now agree with the live record: four RPCs normally answer "no such transaction", and three
+  did from Studio in every live check.
+- **L5.** The page says earlier contract versions overturned the same borderline case; its live table shows plain
+  words, with the codes in fine print; the "Expected" header no longer wraps at 390 px.
+- **L6.** The f2 and f3 escrows are released and withdrawn (above).
+- **L7.** The GitHub description and homepage still need the owner (text above).
+- **L8.** DESIGN section 10 notes the wording nit in the decision text for a case upheld by code.
+
+## Where things stand (8 Dec)
+
+- 458 direct-mode tests pass; 96 of 96 mutants caught (`examples/mutation-result.txt`).
 - Live page: https://brilliantnodes.github.io/wrong-model-court/ (GitHub Pages from `docs/`), with a "read a case live"
   box that reads any case on the final contract from Studio in the browser.
 - Not done: Bradbury testnet.
